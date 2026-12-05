@@ -1,0 +1,35 @@
+/* Layout A — die gewählte feste Form des Lebenslaufs.
+   Aus `cv-a.html` herausgezogen, damit Entwurf und Anwendung dieselbe Quelle
+   benutzen. Wer hier etwas ändert, ändert beides. */
+
+.entry-band {
+  background: var(--band);
+  border-left: 2.5mm solid var(--accent);
+  padding: 2.2mm 3mm;
+  border-radius: 1mm;
+}
+.entry-band .entry-head { grid-template-columns: 28mm 1fr 22mm; }
+.bullets { margin-left: 33mm; }
+.entry-note { padding-left: 33mm; }
+
+/* Abschnittsabstand knapper als in base.css (7mm). Gemessen mit
+   tools/verify-fit.mjs, nicht geschätzt. */
+.section + .section { margin-top: 5.5mm; }
+
+/* ---- Feste Blätter, variable Anzahl ----
+
+   Der Lebenslauf ist wieder ein Stapel fester `.sheet`-Blätter, wie Deckblatt,
+   Anschreiben und Abschlussseite. Wie viele es sind und welcher Block auf
+   welches Blatt kommt, rechnet `src/components/Blattsatz.tsx` aus gemessenen
+   Höhen aus.
+
+   Vorher lief der Satz als fließendes Dokument mit Chromiums eigenem Umbruch.
+   Das brauchte drei Sonderregeln — Satzspiegel über `@page lebenslauf`,
+   Fußzeile im `tfoot`, Kenntnisliste als Float statt als Raster — und genau
+   die waren der optische Unterschied zum abgenommenen Entwurf A. Sie sind
+   ersatzlos weg: die Blätter benutzen jetzt dieselben Regeln aus base.css wie
+   der Entwurf, einschließlich `.kv` als Raster und `.footer` absolut am
+   Blattfuß.
+
+   Bleibt der bekannte Preis fester Blätter: Überlauf verschwindet lautlos.
+   Dagegen misst der Blattsatz vorher, und tools/verify-fit.mjs prüft nach. */

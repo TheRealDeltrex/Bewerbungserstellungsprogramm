@@ -1,0 +1,192 @@
+/* Gemeinsame Grundlage der Lebenslauf-Entwürfe.
+   Zwei Regeln stehen über allem:
+   - Text ist Text. Keine Grafik trägt Information (auch keine Sprachbalken).
+   - Die DOM-Reihenfolge ist die Lesereihenfolge. Wo das Layout davon abweicht,
+     verschiebt CSS die Darstellung — nie das Markup. */
+
+:root {
+  /* Pro Bewerbung austauschbar — das ist die eine Überschriftenfarbe,
+     die auch Deckblatt und Anschreiben verwenden. */
+  --accent: #1c4e80;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --rule: #c9c9c9;
+  --band: #ececec;
+  --page: 210mm;
+  --sheet-h: 297mm;
+  --pad-x: 18mm;
+  --pad-top: 16mm;
+  --pad-bottom: 20mm;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #8a8a8a;
+}
+
+body {
+  /* Mitgeliefert und eingebettet, siehe schriften.css. Welche Schrift eine
+     Bewerbung benutzt, setzt die Anwendung als `--schrift`; ohne Angabe gilt
+     Source Sans 3. Die Ersatznamen greifen nur, wenn das Laden fehlschlägt —
+     dann stimmt der Umbruch nicht mehr, und verify-text.mjs meldet die
+     fehlende Einbettung. */
+  font-family: var(--schrift, "Calibri"), sans-serif;
+  /* Grundgröße mal Schriftfaktor: breiter laufende Schriften bekommen einen
+     Faktor unter 1, damit der feste Seitenumbruch hält (siehe
+     src/domain/schriften.ts). Alle Grade im Lebenslauf sind Vielfache davon —
+     ein absoluter Wert würde vom Faktor nicht erfasst. */
+  font-size: calc(9.6pt * var(--schrift-faktor, 1));
+  line-height: 1.42;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet {
+  position: relative;
+  width: var(--page);
+  height: var(--sheet-h);
+  margin: 0 auto;
+  background: #fff;
+  overflow: hidden;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+}
+
+@media screen {
+  .sheet { box-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  .sheet + .sheet { margin-top: 10mm; }
+}
+
+@media print {
+  /* `html` muss mit: ein Hintergrund am Wurzelelement gilt für die ganze
+     Seitenfläche, der von `body` nur für den Inhaltskasten. Solange der Satz
+     die Seite füllt, sieht man den Unterschied nicht — auf der letzten Seite
+     des fließenden Lebenslaufs endet der Kasten früher, und darunter stand das
+     Grau des Bildschirmhintergrunds. Gemessen im fertigen PDF: #8a8a8a. */
+  html, body { background: #fff; }
+  .sheet { break-after: page; margin: 0; box-shadow: none; }
+  .sheet:last-child { break-after: auto; }
+}
+
+@page { size: A4; margin: 0; }
+
+/* ---- Kopf ---- */
+
+.name {
+  font-size: 2.19em; /* 21pt */
+  font-weight: 700;
+  letter-spacing: .2px;
+  margin: 0;
+  color: var(--ink);
+}
+.subtitle {
+  font-size: 1.15em; /* 11pt */
+  font-weight: 600;
+  color: var(--accent);
+  margin: 1.5mm 0 0;
+}
+.headrule {
+  border: 0;
+  border-top: 2px solid var(--accent);
+  margin: 4mm 0 6mm;
+}
+
+/* ---- Abschnitte ---- */
+
+.section-title {
+  font-size: 1.2em; /* 11.5pt */
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 3mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 1px solid var(--rule);
+  letter-spacing: .3px;
+}
+.section + .section { margin-top: 7mm; }
+
+/* ---- Stationen ---- */
+
+.entry { margin-bottom: 5mm; }
+.entry:last-child { margin-bottom: 0; }
+
+.entry-head {
+  display: grid;
+  grid-template-columns: 30mm 1fr 22mm;
+  align-items: center;
+  column-gap: 4mm;
+}
+.entry-period {
+  font-size: 0.94em; /* 9pt */
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.entry-role { font-weight: 700; }
+.entry-org { color: var(--ink-soft); }
+.entry-logo {
+  justify-self: end;
+  max-width: 22mm;
+  max-height: 9mm;
+  object-fit: contain;
+}
+
+/* Listenpunkte OHNE position:relative/absolute.
+   Positionierte Elemente werden nach dem normalen Textfluss gezeichnet — und
+   die Zeichenreihenfolge ist die Lesereihenfolge des PDF. Mit absolut
+   positionierten Aufzählungszeichen landen sämtliche Stichpunkte gesammelt am
+   Seitenende, losgelöst von ihrer Station. `::marker` bleibt im Fluss. */
+.bullets {
+  margin: 2mm 0 0 34mm;
+  padding-left: 4mm;
+  list-style: disc;
+}
+.bullets li { margin-bottom: .8mm; }
+.bullets li::marker { color: var(--accent); font-size: .8em; }
+
+.entry-note {
+  padding-left: 34mm;
+  margin: 1.5mm 0 0;
+  font-size: 0.92em; /* 8.8pt */
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* Links: im PDF klickbar, im Druck unauffällig. Der sichtbare Text ist die
+   Adresse selbst — ein auslesendes System bekommt sie also auch dann, wenn es
+   die Verknüpfung ignoriert. */
+a { color: inherit; text-decoration: none; }
+
+/* ---- Kompaktlisten ---- */
+
+.kv { display: grid; grid-template-columns: 34mm 1fr; gap: 1.5mm 4mm; }
+.kv dt { font-weight: 600; color: var(--ink-soft); }
+.kv dd { margin: 0; }
+
+.inline-list { margin: 0; padding: 0; list-style: none; }
+.inline-list li { display: inline; }
+.inline-list li + li::before { content: " · "; color: var(--rule); }
+
+/* ---- Hinweisblock (Familienzeit) ---- */
+
+.callout {
+  border-left: 2px solid var(--accent);
+  background: #f6f8fa;
+  padding: 3mm 4mm;
+  font-size: 0.94em; /* 9pt */
+  color: var(--ink-soft);
+}
+.callout strong { color: var(--ink); }
+
+/* ---- Fußzeile ---- */
+
+.footer {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 3mm var(--pad-x);
+  font-size: 0.83em; /* 8pt */
+  color: var(--ink-soft);
+  text-align: center;
+  border-top: 1px solid var(--rule);
+}

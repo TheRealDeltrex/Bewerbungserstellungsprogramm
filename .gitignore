@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dev.log
+*.tsbuildinfo
+design/refs/
+design/out/
+data/bewerbungen.sqlite*
+
+# Persönliche Daten: eigenes Profil und hochgeladene Bilder bleiben lokal
+data/profil.json
+data/images/*
+!data/images/.gitkeep

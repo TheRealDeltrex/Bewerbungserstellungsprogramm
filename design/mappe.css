@@ -1,0 +1,173 @@
+/* Deckblatt, Anschreiben und Abschlussseite — die drei Seiten mit Bändern.
+   Der Lebenslauf gehört NICHT dazu: in der Referenzmappe sind seine Seiten weiß
+   und bandlos (nachgemessen, Seiten 3-5). Er nutzt weiter base.css allein.
+
+   Alle Maße stammen aus einer Referenzmappe, A4 mit 595x842 pt,
+   umgerechnet mit 1 pt = 0,3528 mm. Die Kommentare nennen den Originalwert,
+   damit man später nachprüfen kann, was Vorlage ist und was Entscheidung. */
+
+:root {
+  --band-kopf: #e9e9ea;      /* gemessen, Kopfband */
+  --band-fuss: #3c3c3b;      /* gemessen, Fußband und Abschlussseite */
+  --band-fuss-text: #ffffff;
+  --mappe-rand: 26mm;        /* Satzspiegel 74pt links, 519pt rechts */
+}
+
+/* Die Bandseiten haben keinen eigenen Innenabstand — die Bänder gehen randlos
+   über die volle Breite. Der Satzspiegel sitzt in den Inhaltsbereichen. */
+.sheet.mappe {
+  padding: 0;
+  display: grid;
+  grid-template-rows: 29.6mm 1fr 24.3mm;  /* Kopfband 84pt, Fußband ab 773pt */
+}
+
+/* Kopfband: nur das Firmenlogo, kein Text. Bilder ohne Textinhalt dürfen
+   positioniert werden — hier reicht ein Raster. */
+.band-kopf {
+  background: var(--band-kopf);
+  display: grid;
+  place-items: center;
+}
+.band-kopf img {
+  max-height: 22mm;
+  max-width: 138mm;   /* Logobreite in der Vorlage: 391pt */
+  object-fit: contain;
+}
+
+/* Fußband: dunkler Vollton, eine zentrierte Kontaktzeile in Weiß.
+   Steht im Markup als letztes Element der Seite — die Kontaktzeile ist damit
+   auch beim Auslesen das Letzte, nicht mitten im Text. */
+.band-fuss {
+  /* base.css setzt `.footer` absolut an den Seitenrand — das ist die Fußzeile
+     des Lebenslaufs. Hier bestimmt die Rasterzeile die Höhe, sonst schrumpft
+     das Band auf Texthöhe zusammen. Die Klasse `footer` bleibt trotzdem dran:
+     tools/verify-fit.mjs erkennt daran die Untergrenze des Satzspiegels. */
+  position: static;
+  border-top: 0;
+  background: var(--band-fuss);
+  color: var(--band-fuss-text);
+  display: grid;
+  place-items: center;
+  font-size: 9pt;
+  text-align: center;
+  padding: 0 var(--mappe-rand);
+}
+
+/* ---- Deckblatt ---- */
+
+.cover {
+  display: grid;
+  /* Titelzone bis zum Foto (202pt), Foto (202-682pt), Namenszone */
+  grid-template-rows: 41.7mm 169.4mm 1fr;
+}
+.cover-titel {
+  text-align: center;
+  padding-top: 13.4mm;      /* Zeile „Ihr neuer" beginnt bei 122pt */
+}
+/* Die Zeile über der Jobbezeichnung trägt die Überschriftenfarbe der Mappe
+   (CLAUDE.md: eine gemeinsame Überschriftenfarbe für Deckblatt, Anschreiben
+   und Lebenslauf). Nicht --band-fuss: die Fußbandfarbe setzt die Anwendung
+   als Inline-Stil am Band selbst, die Variable bleibt auf ihrem Startwert und
+   die Zeile wäre damit unveränderlich grau. */
+.cover-eyebrow {
+  font-size: 14pt;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0;
+}
+.cover-job {
+  font-size: 22pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2.5mm 0 0;
+}
+/* Randlos über die volle Seitenbreite, wie in der Vorlage.
+   Der Rahmen schneidet, das Bild darin trägt den gespeicherten Ausschnitt. */
+.cover-foto {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.cover-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cover-name {
+  font-size: 18pt;
+  text-align: center;
+  margin: 0;
+  padding-top: 9mm;         /* Name bei 721pt */
+}
+
+/* ---- Anschreiben ---- */
+
+.brief {
+  padding: 22mm var(--mappe-rand) 0;   /* Betreff bei 176pt */
+  font-size: 10pt;
+  line-height: 1.4;                    /* 14pt Zeilenabstand in der Vorlage */
+}
+/* Der Betreff ist die Überschrift des Anschreibens — dieselbe Farbe wie die
+   Zeile über der Jobbezeichnung, aus demselben Grund. */
+.brief-betreff {
+  font-size: 13pt;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 12mm;
+}
+.brief p { margin: 0 0 5.6mm; }        /* Absatzabstand 30pt minus Zeile */
+.brief-unterschrift {
+  display: block;
+  width: 41.6mm;                        /* 118x50pt in der Vorlage */
+  margin: 2mm 0 1mm;
+}
+
+/* ---- Abschlussseite ---- */
+
+/* Eigene Seiten- und Schriftfarbe, unabhängig von der Überschriftenfarbe der
+   übrigen Seiten (so in CLAUDE.md festgelegt). Kein Kopf- und kein Fußband. */
+.sheet.abschluss {
+  padding: 0;
+  display: block;
+  background: var(--band-fuss);
+  color: #fff;
+  text-align: center;
+}
+.abschluss-foto {
+  width: 32.8mm;            /* 93pt Durchmesser */
+  height: 32.8mm;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 63.5mm auto 0;    /* Foto beginnt bei 180pt */
+}
+.abschluss-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.abschluss-titel {
+  font-size: 24pt;
+  font-weight: 700;
+  margin: 14mm 0 0;         /* Überschrift bei 322pt */
+}
+.abschluss-text {
+  font-size: 13pt;
+  line-height: 1.55;
+  margin: 0;
+  padding: 0 22mm;
+}
+.abschluss-text p { margin: 8mm 0 0; }
+/* Der Name als Text in Schreibschrift, wie in der Vorlage — nicht als Bild.
+   Eine Unterschrift als Grafik trägt für ein auslesendes System nichts bei.
+   Familie und Grad setzt die Anwendung je nach gewählter Schreibschrift. */
+.abschluss-signatur {
+  font-family: "Mr Dafoe", cursive;
+  font-size: 18pt;
+  margin: 11mm 0 0;         /* Signatur bei 540pt */
+}
+
+/* Der Name auf dem Deckblatt, wahlweise fett. In der Referenzmappe steht er
+   normal; wer ihn hervorheben will, schaltet es pro Bewerbung ein. */
+.cover-name.fett { font-weight: 700; }

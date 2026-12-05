@@ -1,0 +1,320 @@
+/* Alles, was nur die Oberfläche betrifft und nie ins PDF gehört.
+   Im Druck ist diese Datei wirkungslos: die Werkbank wird ausgeblendet, die
+   Blätter bleiben unverändert. Die Vorschau ist das Druckergebnis.
+
+   Aufbau nach dem Vorwerkzeug: Reiter je Dokumentseite, Einstellungen in Karten
+   links, Vorschau derselben Seite rechts daneben. */
+
+:root {
+  --ui-grund: #f4f5f7;
+  --ui-karte: #ffffff;
+  --ui-linie: #dcdfe4;
+  --ui-text: #1f2328;
+  --ui-leise: #5c6570;
+  --ui-akzent: #1c4e80;
+}
+
+/* base.css färbt den Hintergrund grau, damit ein einzelnes Blatt in den
+   Entwürfen freisteht. In der Anwendung ist das der Untergrund der Oberfläche
+   und soll hell sein; die Blätter heben sich über ihren Schatten ab. */
+body { background: var(--ui-grund); }
+
+.werkbank,
+.editor {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ui-text);
+}
+
+/* ---- Übersicht ---- */
+
+.werkbank {
+  max-width: 240mm;
+  margin: 0 auto;
+  padding: 10mm 6mm;
+}
+.werkbank h1 { font-size: 15pt; margin: 0 0 3mm; }
+.werkbank p { margin: 0 0 3mm; font-size: 10pt; color: var(--ui-leise); }
+.werkbank a { color: var(--ui-akzent); }
+
+.liste {
+  margin: 4mm 0;
+  border-collapse: collapse;
+  font-size: 10pt;
+  background: var(--ui-karte);
+  border: 1px solid var(--ui-linie);
+  border-radius: 1.5mm;
+  width: 100%;
+}
+.liste th, .liste td {
+  padding: 2mm 3mm;
+  border-bottom: 1px solid var(--ui-linie);
+  text-align: left;
+}
+.liste tr:last-child td { border-bottom: 0; }
+.liste a { color: var(--ui-akzent); margin-right: 3mm; }
+
+/* „Kopieren" ist eine Server-Aktion und braucht ein Formular, soll in der
+   Zeile aber neben den Verweisen stehen und nicht wie ein Knopf wirken. */
+.liste-aktionen { display: flex; align-items: baseline; gap: 3mm; }
+.liste-aktionen a { margin-right: 0; }
+.liste-aktionen form { display: inline; }
+button.alsverweis {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--ui-akzent);
+  cursor: pointer;
+  /* Wie die Verweise daneben: die sind in diesem Werkzeug nicht unterstrichen. */
+  text-decoration: none;
+}
+button.alsverweis:hover { text-decoration: underline; }
+
+/* ---- Editor: Kopf und Reiter ---- */
+
+.editor {
+  max-width: 420mm;
+  margin: 0 auto;
+  padding: 6mm 6mm 12mm;
+}
+.editor-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6mm;
+  padding-bottom: 3mm;
+  border-bottom: 1px solid var(--ui-linie);
+}
+.editor-kopf h1 { font-size: 16pt; margin: 1mm 0 0; }
+.zurueck { font-size: 9.5pt; color: var(--ui-leise); text-decoration: none; }
+.editor-kopf-knoepfe { display: flex; align-items: center; gap: 4mm; }
+.editor-kopf-knoepfe a { font-size: 9.5pt; color: var(--ui-akzent); }
+
+.reiter {
+  display: flex;
+  gap: 6mm;
+  margin: 4mm 0 5mm;
+  border-bottom: 1px solid var(--ui-linie);
+}
+.reiter a {
+  padding: 0 0 2mm;
+  font-size: 11pt;
+  color: var(--ui-leise);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.reiter a.aktiv {
+  color: var(--ui-text);
+  font-weight: 600;
+  border-bottom-color: var(--ui-akzent);
+}
+
+/* ---- Zwei Spalten: Einstellungen und Vorschau ---- */
+
+.editor-spalten {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8mm;
+  align-items: start;
+}
+@media (max-width: 1500px) {
+  .editor-spalten { grid-template-columns: minmax(0, 1fr); }
+}
+
+.einstellungen h2 { font-size: 13pt; margin: 0 0 4mm; }
+.einstellungen h3 {
+  font-size: 10.5pt;
+  margin: 5mm 0 1mm;
+  padding-top: 4mm;
+  border-top: 1px solid var(--ui-linie);
+}
+.einstellungen h3:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+
+.karte {
+  background: var(--ui-karte);
+  border: 1px solid var(--ui-linie);
+  border-radius: 2mm;
+  padding: 5mm;
+  margin: 0 0 5mm;
+}
+.gefahrkarte { border-color: #e5c9c9; }
+
+.hinweis {
+  font-size: 9pt;
+  color: var(--ui-leise);
+  margin: 0 0 2.5mm;
+  line-height: 1.45;
+}
+code {
+  background: #eef0f3;
+  padding: 0 1mm;
+  border-radius: .5mm;
+  font-size: 9pt;
+}
+
+.feldpaar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm 4mm;
+}
+label { display: block; font-size: 9.5pt; margin-bottom: 2.5mm; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 10pt;
+  margin-top: 1mm;
+  padding: 1.5mm 2mm;
+  border: 1px solid var(--ui-linie);
+  border-radius: 1mm;
+  background: #fff;
+  color: var(--ui-text);
+}
+textarea { line-height: 1.5; resize: vertical; }
+input[type="color"] { width: 22mm; height: 8mm; padding: 0; }
+input[type="file"] { font-size: 9pt; padding: 1mm; border: 0; }
+
+label.kasten {
+  display: flex;
+  gap: 2mm;
+  align-items: baseline;
+  margin-bottom: 1.5mm;
+  font-size: 9.5pt;
+}
+label.kasten input { width: auto; margin: 0; }
+
+button {
+  font: inherit;
+  font-size: 10pt;
+  padding: 1.8mm 5mm;
+  border: 0;
+  border-radius: 1mm;
+  background: var(--ui-akzent);
+  color: #fff;
+  cursor: pointer;
+}
+button.gefahr { background: #a03030; }
+button:disabled { background: #c8ccd2; cursor: default; }
+a.knopf {
+  display: inline-block;
+  padding: 1.8mm 5mm;
+  border-radius: 1mm;
+  background: var(--ui-akzent);
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 10pt;
+}
+.knopfreihe { margin-top: 5mm; }
+
+/* Jede Schrift zeigt sich selbst — sonst wählt man einen Namen statt ein Bild. */
+.schriftliste {
+  list-style: none;
+  margin: 2mm 0 0;
+  padding: 0;
+  font-size: 9.5pt;
+  color: var(--ui-leise);
+}
+.schriftliste li { padding: 1.5mm 0; border-bottom: 1px solid var(--ui-linie); }
+.schriftliste li:last-child { border-bottom: 0; }
+.schriftliste strong { color: var(--ui-text); }
+.signaturprobe { display: block; line-height: 1.2; margin-bottom: 1mm; }
+
+/* ---- Bildplatz ---- */
+
+.bildplatz-titel { display: block; font-size: 9.5pt; margin-bottom: 1.5mm; }
+.bildplatz-titel:empty { display: none; }
+.bildplatz-datei { margin-top: 2mm; }
+.bildplatz-knoepfe { margin-top: 2mm; display: flex; gap: 3mm; align-items: flex-end; }
+.bildplatz-knoepfe button { margin-top: 2mm; }
+
+/* Der Rahmen zeigt den Ausschnitt im Seitenverhältnis des Dokuments. */
+.zuschnitt-rahmen {
+  overflow: hidden;
+  background: #eef0f3;
+  border: 1px solid var(--ui-linie);
+  border-radius: 1mm;
+  cursor: grab;
+  touch-action: none;
+  max-width: 70mm;
+}
+.zuschnitt-rahmen.rund { border-radius: 50%; width: 45mm; }
+/* Das Logo wird nicht zugeschnitten — es sitzt unverändert im Kopfband. */
+.zuschnitt-rahmen.starr { cursor: default; background: var(--band-kopf, #e9e9ea); }
+.zuschnitt-rahmen:active { cursor: grabbing; }
+.zuschnitt-rahmen.starr:active { cursor: default; }
+.zuschnitt-rahmen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.zuschnitt-regler { font-size: 9pt; margin: 0; }
+.zuschnitt-regler input { padding: 0; border: 0; background: none; width: 50mm; }
+button.zuruecksetzen {
+  background: none;
+  border: 1px solid var(--ui-linie);
+  color: var(--ui-leise);
+  font-size: 9pt;
+  padding: 1.2mm 3mm;
+}
+
+/* ---- Vorschau ---- */
+
+.vorschau { position: sticky; top: 6mm; }
+
+/* Die Blätter rechnen in echten Millimetern; für die Anzeige wird das ganze
+   Blatt verkleinert. `zoom` statt `transform: scale`, weil `zoom` den Platz
+   mitverkleinert — bei `transform` bliebe ein 297 mm hohes Loch im Layout.
+   Am Dokument selbst ändert sich dadurch nichts: gedruckt wird über die
+   Vorschauseite, nicht über den Editor. */
+.vorschau-buehne { zoom: 0.62; }
+.vorschau-buehne .sheet {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .25);
+}
+.vorschau-buehne .sheet + .sheet { margin-top: 6mm; }
+
+
+@media print {
+  .werkbank, .editor-kopf, .reiter, .einstellungen { display: none; }
+}
+
+/* ---- Farbfelder ---- */
+
+.farbreihe { display: flex; gap: 6mm; flex-wrap: wrap; }
+.farbfeld-titel { display: block; font-size: 9.5pt; margin-bottom: 1mm; }
+.farbfeld-zeile { display: flex; gap: 2mm; align-items: center; }
+.farbfeld-zeile input[type="color"] { margin: 0; flex: 0 0 auto; }
+/* Zum Hineinkopieren: Firmenfarben kommen als Hex-Code, nicht als Mausklick. */
+.farbfeld-code {
+  width: 26mm;
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 9.5pt;
+}
+
+/* ---- Tätigkeitsschwerpunkte ---- */
+
+.unterpunkte {
+  border-top: 1px solid var(--ui-linie);
+  padding-top: 3mm;
+  margin-top: 3mm;
+}
+.unterpunkte-titel {
+  display: block;
+  font-size: 9.5pt;
+  font-weight: 600;
+  margin-bottom: 1.5mm;
+}
+.unterpunkte textarea { font-size: 9.5pt; }
+.unterpunkte-fuss {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+  margin-top: 1.5mm;
+}
+.unterpunkte-fuss .hinweis, .unterpunkte-fuss .warnung { margin: 0; font-size: 9pt; }
+.unterpunkte-fuss .warnung { color: #a03030; }
+.unterpunkte-fuss button { font-size: 9pt; padding: 1.2mm 3mm; }
