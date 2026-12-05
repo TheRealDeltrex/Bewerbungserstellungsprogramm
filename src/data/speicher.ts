@@ -2,18 +2,14 @@
 // Datei. Der Rest der Anwendung kennt nur `Speicher` — kein harter Pfad
 // außerhalb dieser Datei und `db.ts`.
 
-import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { Profil, Zweisprachig } from "@/domain/profile";
+import { PROFIL_SCHEMA, type Profil } from "@/domain/profile";
+import { profilLesen } from "@/domain/profilUmwandlung";
 import type { Bewerbung, Stellenanzeige, Zuschnitt } from "@/domain/bewerbung";
-import { zuschnitt } from "@/domain/bewerbung";
-import {
-  schrift,
-  SCHRIFT_STANDARD,
-  signaturSchrift,
-  SIGNATUR_STANDARD,
-} from "@/domain/schriften";
+import { vorgabeBewerbung, zuschnitt } from "@/domain/bewerbung";
+import { schrift, signaturSchrift } from "@/domain/schriften";
 import { db } from "@/data/db";
 
 export type Kurzfassung = {
@@ -24,46 +20,10 @@ export type Kurzfassung = {
   geaendertAm: string;
 };
 
-/** Die frei formulierbaren Angaben einer Station des Werdegangs. */
-export type Stationstext = {
-  rolle: string;
-  organisation: string;
-  ort: string;
-  notiz: string;
-  /** Die Notiz über die Punkte statt darunter. */
-  notizVorn: boolean;
-};
-
-/** Die frei formulierbaren Angaben der Familienzeit im Werdegang. */
-export type Familienzeittext = {
-  titel: string;
-  beschreibung: string;
-  zeitraum: string;
-  notiz: string;
-};
-
 export interface Speicher {
   profil(profileId: string): Promise<Profil>;
-  /** Ändert die Unterpunkte einer Station. Gilt für alle Bewerbungen. */
-  stationsPunkteSichern(
-    profileId: string,
-    stationId: string,
-    punkte: string[],
-  ): Promise<void>;
-  /** Ändert Benennung und Notiz einer Station. Gilt für alle Bewerbungen. */
-  stationsTextSichern(
-    profileId: string,
-    stationId: string,
-    text: Stationstext,
-  ): Promise<void>;
-  /** Ändert Wortlaut und Zeitraum der Familienzeit. Gilt für alle Bewerbungen. */
-  familienzeitSichern(profileId: string, eingabe: Familienzeittext): Promise<void>;
-  /** Setzt oder entfernt das Logo einer Station. Gilt für alle Bewerbungen. */
-  stationsLogoSichern(
-    profileId: string,
-    stationId: string,
-    datei: string | undefined,
-  ): Promise<void>;
+  /** Schreibt das Profil zurück. Gilt für alle Bewerbungen. */
+  profilSichern(profil: Profil): Promise<void>;
   bewerbung(id: string): Promise<Bewerbung>;
   bewerbungen(): Promise<Kurzfassung[]>;
   anlegen(profileId: string): Promise<string>;
@@ -85,8 +45,6 @@ const PROFIL = path.join(wurzel, "data", "profil.json");
 const BEISPIEL = path.join(wurzel, "data", "seed", "beispiel-profil.json");
 const BILDER = path.join(wurzel, "data", "images");
 
-/** Mehr Unterpunkte liest ohnehin niemand — und die Seite läuft über. */
-export const MAX_PUNKTE = 10;
 
 type Zeile = {
   id: string;
@@ -116,8 +74,7 @@ type Zeile = {
   anschreiben_gruss: string | null;
   abschluss_titel: string | null;
   abschluss_absaetze: string | null;
-  stationen: string;
-  ausbildung: string;
+  ausgeblendet: string;
   stellenanzeige_text: string | null;
   stellenanzeige_quelle: string | null;
   stellenanzeige_url: string | null;
@@ -169,131 +126,38 @@ function leseZuschnitt(roh: string | null): Zuschnitt {
 }
 
 class SqliteSpeicher implements Speicher {
+  /**
+   * Das Profil in der aktuellen Fassung. Ältere Fassungen werden beim Lesen
+   * umgewandelt und beim nächsten Speichern in der neuen Form geschrieben.
+   */
   async profil(_profileId: string): Promise<Profil> {
     if (!existsSync(PROFIL)) {
       await mkdir(path.dirname(PROFIL), { recursive: true });
       await copyFile(BEISPIEL, PROFIL);
     }
-    const roh = await readFile(PROFIL, "utf8");
-    return JSON.parse(roh) as Profil;
+    const roh = JSON.parse(await readFile(PROFIL, "utf8"));
+    const profil = profilLesen(roh);
+
+    // Ein altes Profil wird einmal umgewandelt und gleich in der neuen Form
+    // gespeichert — sonst bekämen neu angelegte Teile bei jedem Lesen neue
+    // Kennungen, und eine Bewerbung könnte sie nicht ausblenden. Die alte
+    // Fassung bleibt als Sicherung daneben liegen.
+    if (roh?.schemaVersion !== PROFIL_SCHEMA) {
+      await copyFile(PROFIL, PROFIL.replace(/\.json$/, `.fassung-${roh?.schemaVersion ?? 1}.json`));
+      await this.profilSichern(profil);
+    }
+    return profil;
   }
 
   /**
-   * Unterpunkte einer Station ändern.
-   *
-   * Sie gehören zum Profil, nicht zur einzelnen Bewerbung: derselbe Werdegang
-   * geht bei denselben Personaldienstleistern mehrfach ein, und
-   * unterschiedliche Fassungen derselben Station wären dort ein Widerspruch.
-   * Deshalb wirkt die Änderung auf alle Bewerbungen.
+   * Die eine Stelle, an der das Profil zurückgeschrieben wird. Erst in eine
+   * Nebendatei, dann umbenannt — bricht das Schreiben ab, bleibt das alte
+   * Profil heil.
    */
-  async stationsPunkteSichern(
-    profileId: string,
-    stationId: string,
-    punkte: string[],
-  ): Promise<void> {
-    const profil = await this.profil(profileId);
-    const station = profil.experience.find((e) => e.id === stationId);
-    if (!station) throw new Error(`Station ${stationId} gibt es nicht.`);
-
-    const alt = station.bullets ?? [];
-    station.bullets = punkte.slice(0, MAX_PUNKTE).map((de, i) => ({
-      de,
-      // Englische Wortlaute bleiben erhalten, solange die Zeile an ihrer Stelle
-      // steht — sie werden von Hand gepflegt und sind teuer.
-      en: alt[i]?.en ?? "",
-    }));
-
-    await this.profilSchreiben(profil);
-  }
-
-  /**
-   * Benennung und Notiz einer Station ändern.
-   *
-   * Wie die Unterpunkte gehören sie zum Profil und nicht zur einzelnen
-   * Bewerbung — derselbe Werdegang geht mehrfach bei denselben Stellen ein.
-   *
-   * Die Notiz ist der Satz, der bei manchen Stationen unter den Punkten steht
-   * („Die Stelle wurde im Rahmen der Coronapandemie gestrichen."). `notizVorn`
-   * hebt sie über die Punkte: mal ist sie eine Einordnung der Station, mal
-   * eine Nachbemerkung zu den Punkten.
-   */
-  async stationsTextSichern(
-    profileId: string,
-    stationId: string,
-    eingabe: Stationstext,
-  ): Promise<void> {
-    const profil = await this.profil(profileId);
-    const station = profil.experience.find((e) => e.id === stationId);
-    if (!station) throw new Error(`Station ${stationId} gibt es nicht.`);
-
-    // Englische Wortlaute bleiben stehen — sie werden von Hand gepflegt.
-    station.role = { de: eingabe.rolle, en: station.role?.en ?? "" };
-    station.organization = eingabe.organisation;
-    station.location = eingabe.ort || undefined;
-    station.note = eingabe.notiz
-      ? { de: eingabe.notiz, en: station.note?.en ?? "" }
-      : undefined;
-    // Nur der Sonderfall wird vermerkt — der Regelfall steht nicht im Datensatz.
-    station.noteBefore = eingabe.notiz && eingabe.notizVorn ? true : undefined;
-
-    await this.profilSchreiben(profil);
-  }
-
-  /**
-   * Wortlaut und Zeitraum der Familienzeit ändern.
-   *
-   * Sie ist die einzige Station ohne eigene Zeile im Datensatz: Zeitraum und
-   * Text entstehen aus den Auszeiten. Gespeichert wird deshalb nur, was von der
-   * Vorgabe abweicht — wer ein Feld leert, bekommt die Vorgabe zurück, statt
-   * eine leere Zeile in den Lebenslauf zu schreiben.
-   */
-  async familienzeitSichern(
-    profileId: string,
-    eingabe: Familienzeittext,
-  ): Promise<void> {
-    const profil = await this.profil(profileId);
-    const zweisprachig = (
-      wert: string,
-      alt: Zweisprachig | undefined,
-    ): Zweisprachig | undefined =>
-      // Englische Wortlaute bleiben stehen — sie werden von Hand gepflegt.
-      wert ? { de: wert, en: alt?.en ?? "" } : undefined;
-
-    profil.careerBreakTitle = zweisprachig(eingabe.titel, profil.careerBreakTitle);
-    profil.careerBreakSubtitle = zweisprachig(
-      eingabe.beschreibung,
-      profil.careerBreakSubtitle,
-    );
-    profil.careerBreakPeriod = eingabe.zeitraum || undefined;
-    profil.careerBreakNote = {
-      de: eingabe.notiz,
-      en: profil.careerBreakNote?.en ?? "",
-    };
-
-    await this.profilSchreiben(profil);
-  }
-
-  /** Setzt oder entfernt das Logo einer Station. Gilt für alle Bewerbungen. */
-  async stationsLogoSichern(
-    profileId: string,
-    stationId: string,
-    datei: string | undefined,
-  ): Promise<void> {
-    const profil = await this.profil(profileId);
-    const station = profil.experience.find((e) => e.id === stationId);
-    if (!station) throw new Error(`Station ${stationId} gibt es nicht.`);
-
-    station.logo = datei;
-    await this.profilSchreiben(profil);
-  }
-
-  /** Die eine Stelle, an der das Profil zurückgeschrieben wird. */
-  private async profilSchreiben(profil: Profil): Promise<void> {
-    await writeFile(
-      PROFIL,
-      JSON.stringify(profil, null, 2) + "\n",
-      "utf8",
-    );
+  async profilSichern(profil: Profil): Promise<void> {
+    const neu = `${PROFIL}.neu`;
+    await writeFile(neu, JSON.stringify(profil, null, 2) + "\n", "utf8");
+    await rename(neu, PROFIL);
   }
 
   async bewerbungen(): Promise<Kurzfassung[]> {
@@ -355,8 +219,7 @@ class SqliteSpeicher implements Speicher {
         zeile.abschluss_absaetze === null
           ? undefined
           : (JSON.parse(zeile.abschluss_absaetze) as string[]),
-      stationen: JSON.parse(zeile.stationen) as string[],
-      ausbildung: JSON.parse(zeile.ausbildung) as string[],
+      ausgeblendet: JSON.parse(zeile.ausgeblendet) as string[],
       stellenanzeige: leseStellenanzeige(zeile),
     };
   }
@@ -389,38 +252,13 @@ class SqliteSpeicher implements Speicher {
       | undefined;
 
     const entwurf: Bewerbung = {
-      id,
-      profileId: profil.profile.id,
-      sprache: "de",
-      firma: "",
-      position: "",
-      datum: heute(),
+      ...vorgabeBewerbung(profil, id, heute()),
       logo: zuletzt?.logo ?? undefined,
       fotoDeckblatt: zuletzt?.foto_deckblatt ?? undefined,
       fotoAbschluss: zuletzt?.foto_abschluss ?? undefined,
       unterschrift: zuletzt?.unterschrift ?? undefined,
       zuschnittDeckblatt: leseZuschnitt(zuletzt?.zuschnitt_deckblatt ?? null),
       zuschnittAbschluss: leseZuschnitt(zuletzt?.zuschnitt_abschluss ?? null),
-      schrift: SCHRIFT_STANDARD,
-      signaturSchrift: SIGNATUR_STANDARD,
-      name: "",
-      nameFett: false,
-      deckblattZeile: "Ihr neuer",
-      akzentfarbe: "#1c4e80",
-      kopfzeilenfarbe: "#e9e9ea",
-      fusszeilenfarbe: "#3c3c3b",
-      abschlussSeitenfarbe: "#3c3c3b",
-      abschlussSchriftfarbe: "#ffffff",
-      anschreibenAbsaetze: profil.coverLetterDefault.de.paragraphs,
-      anschreibenGruss: profil.coverLetterDefault.de.closing,
-      abschlussTitel: profil.closingPageDefault.de.headline,
-      abschlussAbsaetze: profil.closingPageDefault.de.paragraphs,
-      // Alle Stationen des Profils, in der Reihenfolge des Datensatzes.
-      // Auswahl und Reihenfolge lassen sich je Bewerbung ändern.
-      stationen: profil.experience.map((s) => s.id),
-      ausbildung: profil.education.map((a) => a.id),
-      // Die Ablage zur Stelle ist vollständig freiwillig und startet leer.
-      stellenanzeige: {},
     };
 
     this.einfuegen(entwurf, jetzt);
@@ -472,7 +310,7 @@ class SqliteSpeicher implements Speicher {
            abschluss_seitenfarbe, abschluss_schriftfarbe,
            anschreiben, anschreiben_betreff, anschreiben_gruss,
            abschluss_titel, abschluss_absaetze,
-           stationen, ausbildung,
+           stationen, ausbildung, ausgeblendet,
            stellenanzeige_text, stellenanzeige_quelle, stellenanzeige_url,
            stellenanzeige_referenz, stellenanzeige_arbeitsort, stellenanzeige_frist,
            stellenanzeige_verguetung, stellenanzeige_arbeitszeit,
@@ -481,7 +319,7 @@ class SqliteSpeicher implements Speicher {
            zuschnitt_deckblatt, zuschnitt_abschluss,
            erstellt_am, geaendert_am
          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,
-                   ?,?,?,?,?,?,?,?,?,?,?)`,
+                   ?,?,?,?,?,?,?,?,?,?,?,?)`,
       )
       .run(
         b.id,
@@ -513,8 +351,9 @@ class SqliteSpeicher implements Speicher {
         b.abschlussAbsaetze === undefined
           ? null
           : JSON.stringify(b.abschlussAbsaetze),
-        JSON.stringify(b.stationen),
-        JSON.stringify(b.ausbildung),
+        "[]",
+        "[]",
+        JSON.stringify(b.ausgeblendet),
         ...anzeigenWerte(b),
         JSON.stringify(zuschnitt(b.zuschnittDeckblatt)),
         JSON.stringify(zuschnitt(b.zuschnittAbschluss)),
@@ -534,7 +373,7 @@ class SqliteSpeicher implements Speicher {
            fusszeilen_farbe = ?, abschluss_seitenfarbe = ?, abschluss_schriftfarbe = ?,
            anschreiben = ?, anschreiben_betreff = ?, anschreiben_gruss = ?,
            abschluss_titel = ?,
-           abschluss_absaetze = ?, stationen = ?, ausbildung = ?,
+           abschluss_absaetze = ?, ausgeblendet = ?,
            stellenanzeige_text = ?, stellenanzeige_quelle = ?, stellenanzeige_url = ?,
            stellenanzeige_referenz = ?, stellenanzeige_arbeitsort = ?,
            stellenanzeige_frist = ?, stellenanzeige_verguetung = ?,
@@ -573,8 +412,7 @@ class SqliteSpeicher implements Speicher {
         b.abschlussAbsaetze === undefined
           ? null
           : JSON.stringify(b.abschlussAbsaetze),
-        JSON.stringify(b.stationen),
-        JSON.stringify(b.ausbildung),
+        JSON.stringify(b.ausgeblendet),
         ...anzeigenWerte(b),
         JSON.stringify(zuschnitt(b.zuschnittDeckblatt)),
         JSON.stringify(zuschnitt(b.zuschnittAbschluss)),

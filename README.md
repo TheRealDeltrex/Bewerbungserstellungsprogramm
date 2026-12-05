@@ -27,7 +27,10 @@ Danach <http://localhost:3000> im Browser öffnen. Unter Windows genügt ein Dop
 ## Eigene Daten
 
 Beim ersten Start wird das Beispielprofil `data/seed/beispiel-profil.json` (eine erfundene
-Person) nach `data/profil.json` kopiert. Dort stehen ab dann die eigenen Angaben.
+Person) nach `data/profil.json` kopiert. Unter **Mein Profil und Lebenslauf** trägt man
+dort die eigenen Angaben ein: persönliche Daten, frei benennbare Lebenslauf-Abschnitte
+mit ihren Einträgen und die Textvorlagen für neue Bewerbungen. In jeder Bewerbung lässt
+sich wählen, welche Abschnitte und Einträge erscheinen.
 `data/profil.json`, hochgeladene Bilder (`data/images/`) und die gespeicherten
 Bewerbungen (`data/bewerbungen.sqlite`) sind von Git ausgenommen und verlassen den
 Rechner nicht.

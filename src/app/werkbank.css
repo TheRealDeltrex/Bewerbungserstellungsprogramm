@@ -294,27 +294,78 @@ button.zuruecksetzen {
   font-size: 9.5pt;
 }
 
-/* ---- Tätigkeitsschwerpunkte ---- */
+/* ---- Profil: Abschnitte, Einträge, Listen ---- */
 
-.unterpunkte {
-  border-top: 1px solid var(--ui-linie);
-  padding-top: 3mm;
-  margin-top: 3mm;
+.einleitung { max-width: 160mm; margin-top: 3mm; }
+.start-knoepfe { display: flex; gap: 4mm; align-items: center; margin-bottom: 4mm; }
+
+button.klein, a.knopf.klein { font-size: 9pt; padding: 1.2mm 3mm; }
+button.zweitrangig, a.knopf.zweitrangig {
+  background: #fff;
+  color: var(--ui-akzent) !important;
+  border: 1px solid var(--ui-akzent);
 }
-.unterpunkte-titel {
-  display: block;
-  font-size: 9.5pt;
+.warnung { font-size: 9pt; color: #a03030; }
+
+.karte-kopf { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 2mm; }
+.karte-kopf h3 { margin: 0; padding: 0; border: 0; }
+.karte-kopf .hinweis { margin: 0; }
+.karte-kopf .pfeile { margin-left: auto; }
+
+.pfeile { display: inline-flex; gap: 1mm; }
+.pfeile form { display: inline; }
+.pfeile button { min-width: 8mm; }
+
+.zeilenform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 3mm;
+  align-items: end;
+  margin-bottom: 3mm;
+}
+.zeilenform label.kasten { grid-column: 1 / -1; }
+.zeilenform button { margin-bottom: 2.5mm; grid-column: 2; grid-row: 1; }
+.zeilenform label:first-of-type { grid-column: 1; grid-row: 1; }
+
+details.eintrag {
+  border: 1px solid var(--ui-linie);
+  border-radius: 1.5mm;
+  margin: 2.5mm 0;
+  background: #fafbfc;
+}
+details.eintrag > summary {
+  cursor: pointer;
+  padding: 2.5mm 3mm;
+  font-size: 10pt;
   font-weight: 600;
+}
+details.eintrag > summary .hinweis { font-weight: normal; }
+.eintrag-inhalt { padding: 0 3mm 3mm; }
+.eintrag-inhalt > .pfeile { margin-bottom: 2mm; }
+.eintrag-inhalt .bildplatz { margin-top: 3mm; }
+
+details.loeschen { margin-top: 3mm; font-size: 9pt; }
+details.loeschen > summary { cursor: pointer; color: #a03030; }
+details.loeschen form { margin-top: 2mm; }
+
+.listenzeile {
+  display: grid;
+  grid-template-columns: 40mm minmax(0, 1fr);
+  gap: 2mm;
   margin-bottom: 1.5mm;
 }
-.unterpunkte textarea { font-size: 9.5pt; }
-.unterpunkte-fuss {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4mm;
-  margin-top: 1.5mm;
+.listenzeile input { margin: 0; }
+.listen-knoepfe { margin-top: 3mm; display: flex; flex-direction: column; gap: 2mm; align-items: flex-start; }
+.listen-knoepfe summary { cursor: pointer; }
+.sortierzeile { display: flex; gap: 2mm; align-items: center; font-size: 9.5pt; margin: 1mm 0; }
+
+/* ---- Bewerbung: was erscheint ---- */
+
+fieldset.auswahl {
+  border: 0;
+  border-top: 1px solid var(--ui-linie);
+  margin: 0;
+  padding: 2.5mm 0 1mm;
 }
-.unterpunkte-fuss .hinweis, .unterpunkte-fuss .warnung { margin: 0; font-size: 9pt; }
-.unterpunkte-fuss .warnung { color: #a03030; }
-.unterpunkte-fuss button { font-size: 9pt; padding: 1.2mm 3mm; }
+fieldset.auswahl:first-of-type { border-top: 0; }
+label.kasten.eingerueckt { margin-left: 6mm; }

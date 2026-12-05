@@ -5,7 +5,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { speicher, MAX_PUNKTE } from "@/data/speicher";
+import { speicher } from "@/data/speicher";
 import { zuschnitt } from "@/domain/bewerbung";
 import type { Bewerbung } from "@/domain/bewerbung";
 import { schrift, signaturSchrift } from "@/domain/schriften";
@@ -62,7 +62,6 @@ export async function bewerbungSichern(formular: FormData): Promise<void> {
       firma: feld(formular, "firma") ?? "",
       position: feld(formular, "position") ?? "",
       datum: feld(formular, "datum") ?? vorher.datum,
-      sprache: (feld(formular, "sprache") === "en" ? "en" : "de") as Sprache,
       // Leer ist bei beiden eine gültige Antwort: kein Name heißt „der aus dem
       // Profil", keine Zeile heißt „Zeile entfällt".
       name: String(formular.get("name") ?? "").trim(),
@@ -97,10 +96,15 @@ export async function bewerbungSichern(formular: FormData): Promise<void> {
   }
 
   if (bereich === "lebenslauf") {
+    // Das Formular schickt alle angehakten Kennungen und in `alle` jede, die
+    // es zeigt. Ausgeblendet ist, was gezeigt, aber nicht angehakt wurde.
+    const sichtbar = new Set(formular.getAll("sichtbar").map(String));
     geaendert = {
       ...vorher,
-      stationen: formular.getAll("stationen").map(String),
-      ausbildung: formular.getAll("ausbildung").map(String),
+      ausgeblendet: formular
+        .getAll("alle")
+        .map(String)
+        .filter((kennung) => !sichtbar.has(kennung)),
     };
   }
 
@@ -181,75 +185,6 @@ export async function bildEntfernen(formular: FormData): Promise<void> {
   await setzeBild(id, verwendung, undefined, stationId);
 }
 
-/**
- * Speichert die Tätigkeitsschwerpunkte einer Station.
- *
- * Sie gehören zum Profil, nicht zur Bewerbung — die Änderung wirkt auf alle
- * Bewerbungen. Leere Zeilen fallen weg, überzählige werden abgeschnitten.
- */
-export async function punkteSichern(formular: FormData): Promise<void> {
-  const id = String(formular.get("id") ?? "");
-  const stationId = String(formular.get("stationId") ?? "");
-  const roh = String(formular.get("punkte") ?? "");
-
-  const punkte = roh
-    .split("\n")
-    .map((zeile) => zeile.trim())
-    .filter((zeile) => zeile.length > 0)
-    .slice(0, MAX_PUNKTE);
-
-  const bewerbung = await speicher.bewerbung(id);
-  await speicher.stationsPunkteSichern(bewerbung.profileId, stationId, punkte);
-
-  revalidatePath(`/bewerbung/${id}`);
-  revalidatePath(`/mappe/${id}`);
-}
-
-/**
- * Speichert Wortlaut und Zeitraum der Familienzeit.
- *
- * Sie steht als erste Station im Werdegang und gehört wie die übrigen zum
- * Profil. Ein geleertes Feld heißt hier „zurück zur Vorgabe": Zeitraum und
- * Wortlaut entstehen sonst aus den Auszeiten im Datensatz.
- */
-export async function familienzeitSichern(formular: FormData): Promise<void> {
-  const id = String(formular.get("id") ?? "");
-
-  const bewerbung = await speicher.bewerbung(id);
-  await speicher.familienzeitSichern(bewerbung.profileId, {
-    titel: String(formular.get("titel") ?? "").trim(),
-    beschreibung: String(formular.get("beschreibung") ?? "").trim(),
-    zeitraum: String(formular.get("zeitraum") ?? "").trim(),
-    notiz: String(formular.get("notiz") ?? "").trim(),
-  });
-
-  revalidatePath(`/bewerbung/${id}`);
-  revalidatePath(`/mappe/${id}`);
-}
-
-/**
- * Speichert Benennung und Notiz einer Station des Werdegangs.
- *
- * Wie die Tätigkeitsschwerpunkte gehören sie zum Profil und nicht zur
- * einzelnen Bewerbung — die Änderung wirkt auf alle Bewerbungen.
- */
-export async function stationSichern(formular: FormData): Promise<void> {
-  const id = String(formular.get("id") ?? "");
-  const stationId = String(formular.get("stationId") ?? "");
-
-  const bewerbung = await speicher.bewerbung(id);
-  await speicher.stationsTextSichern(bewerbung.profileId, stationId, {
-    rolle: String(formular.get("rolle") ?? "").trim(),
-    organisation: String(formular.get("organisation") ?? "").trim(),
-    ort: String(formular.get("ort") ?? "").trim(),
-    notiz: String(formular.get("notiz") ?? "").trim(),
-    notizVorn: formular.get("notizVorn") === "ja",
-  });
-
-  revalidatePath(`/bewerbung/${id}`);
-  revalidatePath(`/mappe/${id}`);
-}
-
 /** Speichert den Ausschnitt eines Bildplatzes. */
 export async function zuschnittSichern(formular: FormData): Promise<void> {
   const id = String(formular.get("id") ?? "");
@@ -277,21 +212,31 @@ async function setzeBild(
   name: string | undefined,
   stationId = "",
 ): Promise<void> {
-  const bewerbung = await speicher.bewerbung(id);
-
-  // Die Logos im Werdegang gehören zum Profil, nicht zur Bewerbung — dieselbe
-  // Station trägt in jeder Mappe dasselbe Logo.
+  // Die Logos im Lebenslauf gehören zum Profil, nicht zur Bewerbung — derselbe
+  // Eintrag trägt in jeder Mappe dasselbe Logo. `stationId` ist hier
+  // „Abschnitt/Eintrag".
   if (verwendung === "stationsLogo") {
-    await speicher.stationsLogoSichern(bewerbung.profileId, stationId, name);
-  } else {
-    await speicher.sichern({
-      ...bewerbung,
-      ...(verwendung === "logo" ? { logo: name } : {}),
-      ...(verwendung === "fotoDeckblatt" ? { fotoDeckblatt: name } : {}),
-      ...(verwendung === "fotoAbschluss" ? { fotoAbschluss: name } : {}),
-      ...(verwendung === "unterschrift" ? { unterschrift: name } : {}),
-    });
+    const [abschnittId, eintragId] = stationId.split("/");
+    const profil = await speicher.profil("standard");
+    const eintrag = profil.lebenslauf
+      .find((a) => a.id === abschnittId)
+      ?.eintraege.find((e) => e.id === eintragId);
+    if (eintrag) {
+      eintrag.logo = name ?? "";
+      await speicher.profilSichern(profil);
+    }
+    revalidatePath("/", "layout");
+    return;
   }
+
+  const bewerbung = await speicher.bewerbung(id);
+  await speicher.sichern({
+    ...bewerbung,
+    ...(verwendung === "logo" ? { logo: name } : {}),
+    ...(verwendung === "fotoDeckblatt" ? { fotoDeckblatt: name } : {}),
+    ...(verwendung === "fotoAbschluss" ? { fotoAbschluss: name } : {}),
+    ...(verwendung === "unterschrift" ? { unterschrift: name } : {}),
+  });
 
   revalidatePath(`/bewerbung/${id}`);
   revalidatePath(`/mappe/${id}`);
