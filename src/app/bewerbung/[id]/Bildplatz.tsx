@@ -11,7 +11,7 @@
 // Jeder Platz speichert für sich, unabhängig vom großen Formular: die Datei ist
 // sofort im Dokument, ohne dass man erst unten „Speichern" drücken muss.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ZUSCHNITT_STANDARD,
   zuschnittStil,
@@ -51,6 +51,9 @@ export function Bildplatz({
   const [z, setZ] = useState<Ausschnitt>(ausschnitt ?? ZUSCHNITT_STANDARD);
   const [zieht, setZieht] = useState(false);
   const [geaendert, setGeaendert] = useState(false);
+  const [laedt, setLaedt] = useState(false);
+  // Ist das neue Bild da, ist das Hochladen fertig.
+  useEffect(() => setLaedt(false), [datei]);
   const dateiFormular = useRef<HTMLFormElement>(null);
 
   function verschiebe(event: React.PointerEvent<HTMLDivElement>) {
@@ -92,7 +95,7 @@ export function Bildplatz({
           />
         </div>
       ) : (
-        <p className="hinweis">Noch kein Bild gewählt.</p>
+        <p className="hinweis">Noch kein Bild gewählt — das Feld bleibt im Dokument dann leer.</p>
       )}
 
       {/* Datei von der Festplatte. Wird beim Auswählen sofort übernommen —
@@ -103,12 +106,21 @@ export function Bildplatz({
         {stationId ? (
           <input type="hidden" name="stationId" value={stationId} />
         ) : null}
-        <input
-          type="file"
-          name="datei"
-          accept="image/png,image/jpeg,image/webp"
-          onChange={() => dateiFormular.current?.requestSubmit()}
-        />
+        {/* Das Dateifeld selbst ist versteckt: seine Beschriftung kommt vom
+            Browser und steht je nach System auf Englisch („Choose File"). */}
+        <label className="dateiknopf">
+          <input
+            type="file"
+            name="datei"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={() => {
+              setLaedt(true);
+              dateiFormular.current?.requestSubmit();
+            }}
+          />
+          <span>{laedt ? "Wird übernommen …" : datei ? "Anderes Bild wählen …" : "Bild auswählen …"}</span>
+        </label>
+        <span className="hinweis"> PNG, JPG oder WebP</span>
       </form>
 
       {datei ? (
