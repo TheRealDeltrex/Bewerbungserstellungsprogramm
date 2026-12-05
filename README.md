@@ -38,3 +38,8 @@ Rechner nicht.
 npm run entwuerfe                                # Entwürfe rendern und Seitenfüllung prüfen
 node tools/verify-text.mjs design/out/cv-a.pdf   # Textebene eines PDFs prüfen
 ```
+
+## Lizenz
+
+GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later). Den vollständigen
+Text enthält [LICENSE](LICENSE).
