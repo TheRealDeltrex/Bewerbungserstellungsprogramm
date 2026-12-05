@@ -9,6 +9,7 @@
 // Mappe, und das Deckblatt ist die erste Seite, auf der man sie sieht.
 
 import Link from "next/link";
+import { SpeichernKnopf } from "@/components/ui/SpeichernKnopf";
 import { speicher } from "@/data/speicher";
 import { bewerbungSichern, bewerbungLoeschen } from "@/app/aktionen";
 import { vollerName } from "@/domain/profile";
@@ -53,6 +54,12 @@ export default async function BewerbungBearbeiten({
   const profil = await speicher.profil(bewerbung.profileId);
   const profilName = vollerName(profil);
   const aktuell: ReiterId = REITER.find((r) => r.id === seite)?.id ?? "deckblatt";
+  const naechster = REITER[REITER.findIndex((r) => r.id === aktuell) + 1];
+  // Was vor dem Herunterladen noch fehlt. Kein Verbot — nur ein Hinweis.
+  const fehlt = [
+    !bewerbung.firma.trim() && "Firma",
+    !bewerbung.position.trim() && "Stelle",
+  ].filter(Boolean) as string[];
 
   // Die Wortlaute aus dem Profil sind die Vorbelegung der Textfelder. Steht in
   // der Bewerbung nichts, zeigt das Feld den Vorlagentext — was drinsteht, ist
@@ -76,6 +83,11 @@ export default async function BewerbungBearbeiten({
           <a className="knopf" href={`/api/export/${id}`}>
             PDF herunterladen
           </a>
+          {fehlt.length > 0 ? (
+            <span className="warnung kopf-warnung">
+              Noch leer: {fehlt.join(" und ")} (Reiter Deckblatt)
+            </span>
+          ) : null}
         </div>
       </header>
 
@@ -103,7 +115,8 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Stelle</h3>
                 <p className="hinweis">
-                  Die Position erscheint auf dem Deckblatt und im Betreff des
+                  Bei welcher Firma bewerben Sie sich, und auf welche Stelle? Die
+                  Stelle erscheint groß auf dem Deckblatt und im Betreff des
                   Anschreibens.
                 </p>
                 <div className="feldpaar">
@@ -112,7 +125,7 @@ export default async function BewerbungBearbeiten({
                     <input name="firma" defaultValue={bewerbung.firma} />
                   </label>
                   <label>
-                    Position
+                    Stelle (Jobbezeichnung)
                     <input name="position" defaultValue={bewerbung.position} />
                   </label>
                   <label>
@@ -144,9 +157,9 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Zeile über der Jobbezeichnung</h3>
                 <p className="hinweis">
-                  Vorbelegt mit „Ihr neuer" und frei änderbar — „Ihre neue",
-                  „Verstärkung als" oder leer. Leer blendet die Zeile aus. Sie
-                  steht auch im Betreff des Anschreibens.
+                  Steht über der Stelle, zum Beispiel „Ihr neuer“, „Ihre neue“
+                  oder „Verstärkung als“. Leer lassen, wenn Sie keine Zeile
+                  möchten. Sie steht auch im Betreff des Anschreibens.
                 </p>
                 <input
                   name="deckblattZeile"
@@ -156,8 +169,8 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Textschrift</h3>
                 <p className="hinweis">
-                  Gilt für die ganze Mappe. Die Schrift ändert die Textmetrik und
-                  damit den Umbruch des Lebenslaufs.
+                  Gilt für alle Seiten der Mappe. Im Zweifel bei Calibri bleiben —
+                  diese Schrift kennen die meisten Personalabteilungen.
                 </p>
                 {/* `key` am gespeicherten Wert: ohne das behält ein unkontrolliertes
                     Auswahlfeld nach dem Speichern seinen alten DOM-Wert und
@@ -179,10 +192,11 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Farben</h3>
                 <p className="hinweis">
-                  Die Überschriftenfarbe gilt für Deckblatt, Anschreiben und
-                  Lebenslauf gemeinsam. Kopf- und Fußband stehen auf Deckblatt und
-                  Anschreiben. Die Schriftfarbe im Fußband ergibt sich selbst:
-                  hell auf dunklem Grund, dunkel auf hellem.
+                  Tipp: Nehmen Sie die Farbe aus dem Firmenlogo für die
+                  Überschriften. Die Überschriftenfarbe gilt für Deckblatt,
+                  Anschreiben und Lebenslauf. Kopf- und Fußzeile sind die Streifen
+                  oben und unten auf Deckblatt und Anschreiben; die Schrift darin
+                  wird automatisch hell oder dunkel.
                 </p>
                 <div className="farbreihe">
                   <Farbfeld
@@ -203,15 +217,16 @@ export default async function BewerbungBearbeiten({
                 </div>
 
                 <div className="knopfreihe">
-                  <button type="submit">Speichern</button>
+                  <SpeichernKnopf />
                 </div>
               </form>
 
               <div className="karte">
                 <h3>Firmenlogo</h3>
                 <p className="hinweis">
-                  Steht im Kopfband von Deckblatt und Anschreiben. Wird nicht
-                  zugeschnitten.
+                  Das Logo der Firma, bei der Sie sich bewerben. Es steht oben
+                  auf Deckblatt und Anschreiben. Tipp: Auf der Webseite der Firma
+                  mit Rechtsklick „Bild speichern unter“.
                 </p>
                 <Bildplatz
                   id={id}
@@ -226,9 +241,9 @@ export default async function BewerbungBearbeiten({
               <div className="karte">
                 <h3>Foto</h3>
                 <p className="hinweis">
-                  Im Rahmen ziehen verschiebt den Ausschnitt — vergrößert in
-                  beide Richtungen. Der Rahmen hat dasselbe Seitenverhältnis wie
-                  im Dokument.
+                  Ein Bewerbungsfoto von Ihnen. Mit der Maus im Rahmen ziehen
+                  verschiebt den Ausschnitt, der Regler vergrößert. So wie im
+                  Rahmen erscheint es auch im Dokument.
                 </p>
                 <Bildplatz
                   id={id}
@@ -250,9 +265,11 @@ export default async function BewerbungBearbeiten({
                 <input type="hidden" name="id" value={id} />
                 <input type="hidden" name="bereich" value="anschreiben" />
 
-                <h3>Ansprechpartner</h3>
+                <h3>Ansprechperson</h3>
                 <p className="hinweis">
-                  Ohne Namen steht dort „Sehr geehrte Damen und Herren".
+                  Steht in der Stellenanzeige jemand, an den Sie schreiben sollen?
+                  Dann hier eintragen. Ohne Namen beginnt der Brief mit „Sehr
+                  geehrte Damen und Herren,“.
                 </p>
                 <div className="feldpaar">
                   <label>
@@ -274,12 +291,11 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Betreff</h3>
                 <p className="hinweis">
-                  Leer lassen setzt ihn wie bisher aus der Zeile über der
-                  Jobbezeichnung und der Position zusammen (
+                  Die fett gedruckte Zeile über dem Brief. Leer lassen, dann
+                  lautet sie automatisch „
                   {betreff({ ...bewerbung, anschreibenBetreff: undefined }) ||
-                    "derzeit leer"}
-                  ). Ein eigener Wortlaut gilt stattdessen — und läuft der
-                  Position dann nicht mehr hinterher.
+                    "…"}
+                  “ und passt sich an, wenn Sie die Stelle ändern.
                 </p>
                 <input
                   name="anschreibenBetreff"
@@ -292,9 +308,10 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Text</h3>
                 <p className="hinweis">
-                  Ein Absatz je Leerzeile. <code>{"{{POSITION}}"}</code> wird beim
-                  Setzen durch die Position ersetzt. Der Text ist uneingeschränkt
-                  editierbar.
+                  Ihr Brief. Eine leere Zeile beginnt einen neuen Absatz.{" "}
+                  <code>{"{{POSITION}}"}</code> wird automatisch durch die Stelle
+                  ersetzt. <code>{"{{EIGENER_TEXT}}"}</code> markiert, wo Ihr
+                  eigener Absatz hingehört — ersetzen Sie es durch Ihren Text.
                 </p>
                 <textarea
                   name="anschreiben"
@@ -304,10 +321,8 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Schluss</h3>
                 <p className="hinweis">
-                  Grußformel, Unterschrift und Name stehen in dieser Reihenfolge
-                  unter dem Text. Eine leere Grußformel lässt die Zeile weg. Der
-                  Name gilt für die ganze Mappe; leer nimmt den aus dem Profil
-                  ({profilName}).
+                  Unter dem Brief stehen Grußformel, Unterschrift und Name. Leer
+                  gelassener Name: es gilt der aus Ihrem Profil ({profilName}).
                 </p>
                 <div className="feldpaar">
                   <label>
@@ -331,16 +346,16 @@ export default async function BewerbungBearbeiten({
                 </div>
 
                 <div className="knopfreihe">
-                  <button type="submit">Speichern</button>
+                  <SpeichernKnopf />
                 </div>
               </form>
 
               <div className="karte">
                 <h3>Unterschrift</h3>
                 <p className="hinweis">
-                  Steht zwischen Grußformel und Name. Wird nicht zugeschnitten —
-                  am besten ein freigestelltes Bild mit durchsichtigem Grund.
-                  Ohne Bild rückt der Name direkt unter die Grußformel.
+                  Freiwillig. Unterschreiben Sie auf weißem Papier, fotografieren
+                  oder scannen Sie es und laden Sie das Bild hier hoch. Am
+                  schönsten wirkt ein PNG mit durchsichtigem Hintergrund.
                 </p>
                 <Bildplatz
                   id={id}
@@ -411,7 +426,7 @@ export default async function BewerbungBearbeiten({
                 ))}
 
                 <div className="knopfreihe">
-                  <button type="submit">Auswahl speichern</button>
+                  <SpeichernKnopf>Auswahl speichern</SpeichernKnopf>
                 </div>
               </form>
             </>
@@ -427,10 +442,9 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Text</h3>
                 <p className="hinweis">
-                  Überschrift und Absätze der Seite, ein Absatz je Leerzeile.
-                  <code>{"{{TELEFON}}"}</code> wird durch die Nummer aus dem
-                  Profil ersetzt und dort halbfett gesetzt. Eine leere
-                  Überschrift lässt sie weg.
+                  Die letzte Seite der Mappe. Eine leere Zeile beginnt einen neuen
+                  Absatz. <code>{"{{TELEFON}}"}</code> wird durch Ihre
+                  Telefonnummer ersetzt und hervorgehoben.
                 </p>
                 <input
                   name="abschlussTitel"
@@ -465,8 +479,7 @@ export default async function BewerbungBearbeiten({
 
                 <h3>Schreibschrift der Unterschrift</h3>
                 <p className="hinweis">
-                  Der Namenszug bleibt echter Text — kein Bild. Nur hier im
-                  Einsatz, nie im Fließtext.
+                  Ihr Name in Schreibschrift am Ende der Abschlussseite.
                 </p>
                 <select
                   key={bewerbung.signaturSchrift}
@@ -497,14 +510,15 @@ export default async function BewerbungBearbeiten({
                 </ul>
 
                 <div className="knopfreihe">
-                  <button type="submit">Speichern</button>
+                  <SpeichernKnopf />
                 </div>
               </form>
 
               <div className="karte">
                 <h3>Foto</h3>
                 <p className="hinweis">
-                  Runder Ausschnitt. Im Rahmen ziehen verschiebt ihn.
+                  Erscheint rund. Mit der Maus im Rahmen ziehen verschiebt den
+                  Ausschnitt.
                 </p>
                 <Bildplatz
                   id={id}
@@ -649,18 +663,36 @@ export default async function BewerbungBearbeiten({
                 />
 
                 <div className="knopfreihe">
-                  <button type="submit">Speichern</button>
+                  <SpeichernKnopf />
                 </div>
               </form>
             </>
           )}
 
-          <form action={bewerbungLoeschen} className="karte gefahrkarte">
-            <input type="hidden" name="id" value={id} />
-            <button type="submit" className="gefahr">
-              Bewerbung löschen
-            </button>
-          </form>
+          {/* Weiter zum nächsten Reiter: wer zum ersten Mal da ist, wird so
+              einmal durch alle Seiten geführt. */}
+          {naechster ? (
+            <div className="weiter">
+              <Link className="knopf zweitrangig" href={`/bewerbung/${id}?seite=${naechster.id}`}>
+                Weiter: {naechster.titel} →
+              </Link>
+            </div>
+          ) : null}
+
+          <details className="karte gefahrkarte loeschen">
+            <summary>Diese Bewerbung löschen …</summary>
+            <form action={bewerbungLoeschen}>
+              <input type="hidden" name="id" value={id} />
+              <p className="hinweis">
+                Die Bewerbung verschwindet mit allen Texten und Einstellungen.
+                Ihr Profil und bereits heruntergeladene PDFs bleiben erhalten.
+                Das lässt sich nicht rückgängig machen.
+              </p>
+              <button type="submit" className="gefahr">
+                Endgültig löschen
+              </button>
+            </form>
+          </details>
         </section>
 
         {/* Die Vorschau zeigt genau die Seite, die der Reiter gerade einstellt.

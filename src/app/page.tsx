@@ -4,27 +4,71 @@
 import Link from "next/link";
 import { speicher } from "@/data/speicher";
 import { neueBewerbung, bewerbungKopieren } from "@/app/aktionen";
+import { vollerName, type Profil } from "@/domain/profile";
 
 export const dynamic = "force-dynamic";
 
 export default async function Start() {
   const bewerbungen = await speicher.bewerbungen();
+  const profil = await speicher.profil("standard");
+  const beispiel = istBeispielprofil(profil);
+
+  // Drei Schritte, in denen man vom ersten Start zur fertigen Mappe kommt.
+  // Erledigte Schritte werden abgehakt, damit man sieht, wo man steht.
+  const schritte = [
+    {
+      erledigt: !beispiel,
+      titel: "Profil ausfüllen",
+      text: "Name, Anschrift, Kontakt und Ihr Lebenslauf. Das machen Sie einmal, es gilt dann für jede Bewerbung.",
+      ziel: <Link className="knopf" href="/profil">Profil öffnen</Link>,
+    },
+    {
+      erledigt: bewerbungen.length > 0,
+      titel: "Bewerbung anlegen",
+      text: "Firma und Stelle eintragen, Anschreiben schreiben, Foto und Firmenlogo hochladen.",
+      ziel: (
+        <form action={neueBewerbung}>
+          <button type="submit">Neue Bewerbung</button>
+        </form>
+      ),
+    },
+    {
+      erledigt: false,
+      titel: "PDF herunterladen",
+      text: "In der Bewerbung oben rechts auf „PDF herunterladen“. Die Datei ist für Bewerbermanagement-Systeme lesbar und nicht geschützt.",
+      ziel: null,
+    },
+  ];
 
   return (
     <main className="werkbank">
       <h1>Bewerbungserstellungsprogramm</h1>
+      <p>Erstellt Ihre Bewerbungsmappe als PDF. Alle Daten bleiben auf diesem Rechner.</p>
 
-      <div className="start-knoepfe">
-        <form action={neueBewerbung}>
-          <button type="submit">Neue Bewerbung</button>
-        </form>
-        <Link className="knopf zweitrangig" href="/profil">
-          Mein Profil und Lebenslauf
-        </Link>
-      </div>
+      {beispiel ? (
+        <div className="hinweisbox">
+          <strong>Ihr Profil enthält noch die Beispielperson „{vollerName(profil)}“.</strong>{" "}
+          Tragen Sie zuerst Ihre eigenen Angaben ein, sonst steht der Beispielname in Ihren
+          Dokumenten. <Link href="/profil">Jetzt Profil ausfüllen →</Link>
+        </div>
+      ) : null}
 
+      <ol className="schritte">
+        {schritte.map((schritt, i) => (
+          <li key={i} className={schritt.erledigt ? "erledigt" : ""}>
+            <span className="schritt-nummer">{schritt.erledigt ? "✓" : i + 1}</span>
+            <div>
+              <strong>{schritt.titel}</strong>
+              <p>{schritt.text}</p>
+              {schritt.ziel}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <h2>Ihre Bewerbungen</h2>
       {bewerbungen.length === 0 ? (
-        <p>Noch keine Bewerbung angelegt.</p>
+        <p>Noch keine Bewerbung angelegt. Mit „Neue Bewerbung“ oben geht es los.</p>
       ) : (
         <table className="liste">
           <thead>
@@ -62,4 +106,12 @@ export default async function Start() {
       )}
     </main>
   );
+}
+
+/**
+ * Steht noch die erfundene Person aus dem Beispielprofil drin? Erkannt an der
+ * Beispiel-Adresse — die ändert jeder, der seine eigenen Daten einträgt.
+ */
+function istBeispielprofil(profil: Profil): boolean {
+  return profil.person.email.trim().toLowerCase() === "alex.beispiel@example.com";
 }

@@ -118,8 +118,14 @@ button.alsverweis:hover { text-decoration: underline; }
   gap: 8mm;
   align-items: start;
 }
+/* Die Vorschau bleibt neben den Einstellungen, auch auf Laptop-Bildschirmen —
+   sie wird nur kleiner. Erst auf schmalen Fenstern rutscht sie darunter. */
 @media (max-width: 1500px) {
+  .vorschau-buehne { zoom: 0.48; }
+}
+@media (max-width: 1000px) {
   .editor-spalten { grid-template-columns: minmax(0, 1fr); }
+  .vorschau-buehne { zoom: 0.62; }
 }
 
 .einstellungen h2 { font-size: 13pt; margin: 0 0 4mm; }
@@ -369,3 +375,92 @@ fieldset.auswahl {
 }
 fieldset.auswahl:first-of-type { border-top: 0; }
 label.kasten.eingerueckt { margin-left: 6mm; }
+
+/* ---- Einstieg und Führung ---- */
+
+.werkbank h2 { font-size: 12pt; margin: 8mm 0 2mm; }
+.hinweisbox {
+  background: #fff8e1;
+  border: 1px solid #e8cf7a;
+  border-radius: 2mm;
+  padding: 3.5mm 4.5mm;
+  font-size: 10pt;
+  margin: 3mm 0 5mm;
+  line-height: 1.5;
+}
+.hinweisbox a { color: var(--ui-akzent); font-weight: 600; }
+
+ol.schritte {
+  list-style: none;
+  padding: 0;
+  margin: 4mm 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60mm, 1fr));
+  gap: 4mm;
+}
+ol.schritte li {
+  display: flex;
+  gap: 3mm;
+  background: var(--ui-karte);
+  border: 1px solid var(--ui-linie);
+  border-radius: 2mm;
+  padding: 4mm;
+}
+ol.schritte li p { font-size: 9.5pt; margin: 1mm 0 3mm; }
+ol.schritte li.erledigt { opacity: .7; }
+.schritt-nummer {
+  flex: 0 0 8mm;
+  height: 8mm;
+  border-radius: 50%;
+  background: var(--ui-akzent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 10pt;
+}
+ol.schritte li.erledigt .schritt-nummer { background: #2e7d4f; }
+
+.weiter { display: flex; justify-content: flex-end; margin: 0 0 5mm; }
+.kopf-warnung { font-size: 9pt; }
+.editor-kopf-knoepfe { flex-wrap: wrap; justify-content: flex-end; }
+
+details.gefahrkarte > summary { cursor: pointer; color: #a03030; font-size: 9.5pt; }
+details.gefahrkarte form { margin-top: 3mm; }
+
+/* Ungespeicherte Änderungen: gelber Rand und ein Hinweis über dem Formular. */
+form.ungespeichert, .karte:has(> form.ungespeichert) {
+  box-shadow: 0 0 0 2px #e8cf7a;
+  border-radius: 2mm;
+}
+form.ungespeichert::before {
+  content: "Ungespeicherte Änderungen — bitte speichern.";
+  display: block;
+  font-size: 9pt;
+  color: #8a6d00;
+  margin-bottom: 2mm;
+}
+
+/* Dateiwahl: das Feld des Browsers ist versteckt, die Beschriftung ist der Knopf. */
+label.dateiknopf { display: inline-block; margin: 0; }
+label.dateiknopf input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+label.dateiknopf span {
+  display: inline-block;
+  padding: 1.5mm 4mm;
+  border: 1px solid var(--ui-akzent);
+  border-radius: 1mm;
+  color: var(--ui-akzent);
+  background: #fff;
+  font-size: 9.5pt;
+  cursor: pointer;
+}
+label.dateiknopf:focus-within span { outline: 2px solid var(--ui-akzent); outline-offset: 2px; }
+
+/* base.css färbt die Seite grau (für die Entwürfe). In der Oberfläche soll der
+   helle Untergrund bis zum Fensterrand reichen, auch unter kurzen Seiten. */
+html:has(.werkbank), html:has(.editor) { background: var(--ui-grund); }

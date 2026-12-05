@@ -7,6 +7,7 @@
 // langsamer, aber jeder versteht es sofort, und es funktioniert auch ohne Maus.
 
 import Link from "next/link";
+import { SpeichernKnopf } from "@/components/ui/SpeichernKnopf";
 import { speicher } from "@/data/speicher";
 import {
   abschnittAnlegen,
@@ -207,7 +208,7 @@ export default async function ProfilBearbeiten({
               <input name="fusszeile" defaultValue={p.fusszeile} placeholder={fusszeile({ ...profil, person: { ...p, fusszeile: "" } })} />
 
               <div className="knopfreihe">
-                <button type="submit">Speichern</button>
+                <SpeichernKnopf />
               </div>
             </form>
           )}
@@ -310,7 +311,7 @@ export default async function ProfilBearbeiten({
               </p>
 
               <div className="knopfreihe">
-                <button type="submit">Speichern</button>
+                <SpeichernKnopf />
               </div>
             </form>
           )}
@@ -397,9 +398,7 @@ function AbschnittKarte({
             <span>Kopfzeile der Einträge farbig hinterlegen</span>
           </label>
         ) : null}
-        <button type="submit" className="klein">
-          Übernehmen
-        </button>
+<SpeichernKnopf className="klein">Übernehmen</SpeichernKnopf>
       </form>
 
       {a.art === "persoenlich" ? (
@@ -514,7 +513,7 @@ function EintragKarte({
           </label>
 
           <div className="knopfreihe">
-            <button type="submit">Eintrag speichern</button>
+            <SpeichernKnopf>Eintrag speichern</SpeichernKnopf>
           </div>
         </form>
 
@@ -560,7 +559,7 @@ function ListenZeilen({ abschnitt: a }: { abschnitt: LebenslaufAbschnitt }) {
           </div>
         ))}
         <div className="knopfreihe">
-          <button type="submit">Liste speichern</button>
+          <SpeichernKnopf>Liste speichern</SpeichernKnopf>
         </div>
       </form>
 
