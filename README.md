@@ -42,6 +42,16 @@ npm run entwuerfe                                # Entwürfe rendern und Seitenf
 node tools/verify-text.mjs design/out/cv-a.pdf   # Textebene eines PDFs prüfen
 ```
 
+## Landing Page
+
+Die Website zum Programm liegt in `site/` (reines HTML und CSS, keine Abhängigkeiten).
+Sie wird bei jeder Änderung auf `main` über GitHub Actions auf GitHub Pages
+veröffentlicht. Die Seitenbilder entstehen aus den Entwürfen in `design/`:
+
+```
+node tools/site-bilder.mjs
+```
+
 ## Lizenz
 
 GNU General Public License, Version 3 oder neuer (GPL-3.0-or-later). Den vollständigen
