@@ -7,6 +7,7 @@ import "../../design/base.css";
 import "../../design/cv.css";
 import "../../design/mappe.css";
 import "./werkbank.css";
+import { AenderungsWaechter } from "@/components/ui/AenderungsWaechter";
 
 export const metadata = {
   title: "Bewerbungserstellungsprogramm",
@@ -16,7 +17,10 @@ export const metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de">
-      <body>{children}</body>
+      <body>
+        {children}
+        <AenderungsWaechter />
+      </body>
     </html>
   );
 }
