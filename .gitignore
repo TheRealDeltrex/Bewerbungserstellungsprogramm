@@ -10,3 +10,4 @@ data/bewerbungen.sqlite*
 data/profil.json
 data/images/*
 !data/images/.gitkeep
+data/profil.fassung-*.json

@@ -1,234 +1,214 @@
 {
   "$comment": "Beispielprofil einer erfundenen Person. Beim ersten Start wird es nach data/profil.json kopiert; dort werden die eigenen Daten gepflegt. Diese Datei bleibt unverändert.",
-  "schemaVersion": 1,
-  "profile": {
-    "id": "standard",
-    "firstName": "Alex",
-    "lastName": "Beispiel",
-    "headline": {
-      "de": "Projektkoordination",
-      "en": "Project Coordination"
-    },
-    "degreeSuffix": "B.A.",
-    "birthDate": "1990-05-15",
-    "birthPlace": "Musterstadt",
-    "address": {
-      "street": "Musterstraße 1",
-      "postalCode": "12345",
-      "city": "Musterstadt"
-    },
-    "addressShort": "Musterstr. 1, 12345 Musterstadt",
+  "schemaVersion": 2,
+  "id": "standard",
+  "person": {
+    "vorname": "Alex",
+    "nachname": "Beispiel",
+    "berufsbezeichnung": "Projektkoordination",
+    "titelzusatz": "B.A.",
+    "geburtsdatum": "1990-05-15",
+    "geburtsort": "Musterstadt",
+    "strasse": "Musterstraße 1",
+    "plz": "12345",
+    "ort": "Musterstadt",
+    "telefon": "+49 123 4567890",
     "email": "alex.beispiel@example.com",
-    "phone": "+49 123 4567890",
-    "footerLine": "Musterstr. 1, 12345 Musterstadt  |  +49 123 4567890  |  alex.beispiel@example.com",
-    "links": [
+    "verweise": [
       {
-        "label": "LinkedIn Profil",
-        "url": "https://www.linkedin.com/in/alex-beispiel/",
-        "display": "linkedin.com/in/alex-beispiel"
+        "beschriftung": "LinkedIn",
+        "url": "https://www.linkedin.com/in/alex-beispiel/"
       }
     ],
-    "licences": {
-      "de": "Klasse B",
-      "en": "Class B",
-      "deLong": "Klasse B"
-    }
+    "fusszeile": ""
   },
-  "experience": [
+  "lebenslauf": [
     {
-      "id": "station-1",
-      "from": "2022-04",
-      "to": null,
-      "period": "04/2022 - heute",
-      "role": {
-        "de": "Projektkoordinator/in",
-        "en": "Project Coordinator"
-      },
-      "organization": "Muster GmbH",
-      "organizationLong": "Muster GmbH",
-      "location": "Musterstadt",
-      "tags": [],
-      "bullets": [
-        { "de": "Planung und Steuerung von Kundenprojekten bis 250.000 €", "en": "" },
-        { "de": "Abstimmung zwischen Vertrieb, Einkauf und Fertigung", "en": "" },
-        { "de": "Erstellung von Terminplänen und Statusberichten", "en": "" },
-        { "de": "Einführung eines digitalen Aufgabenboards im Team", "en": "" }
-      ]
+      "id": "persoenliche-daten",
+      "titel": "Persönliche Daten",
+      "art": "persoenlich",
+      "band": false,
+      "eintraege": [],
+      "zeilen": []
     },
     {
-      "id": "station-2",
-      "from": "2018-08",
-      "to": "2022-03",
-      "period": "08/2018 - 03/2022",
-      "role": {
-        "de": "Sachbearbeiter/in Auftragsabwicklung",
-        "en": "Order Processing Clerk"
-      },
-      "organization": "Beispiel AG",
-      "location": "Beispielhausen",
-      "tags": [],
-      "bullets": [
-        { "de": "Bearbeitung von Kundenaufträgen im ERP-System", "en": "" },
-        { "de": "Ansprechpartner/in für Rückfragen zu Lieferterminen", "en": "" },
-        { "de": "Pflege von Stammdaten und Preislisten", "en": "" }
-      ]
+      "id": "werdegang",
+      "titel": "Beruflicher Werdegang",
+      "art": "eintraege",
+      "band": true,
+      "eintraege": [
+        {
+          "id": "station-1",
+          "zeitraum": "04/2022 – heute",
+          "titel": "Projektkoordinator/in",
+          "organisation": "Muster GmbH",
+          "ort": "Musterstadt",
+          "zusatz": "",
+          "logo": "",
+          "punkte": [
+            "Planung und Steuerung von Kundenprojekten bis 250.000 €",
+            "Abstimmung zwischen Vertrieb, Einkauf und Fertigung",
+            "Erstellung von Terminplänen und Statusberichten",
+            "Einführung eines digitalen Aufgabenboards im Team"
+          ],
+          "notiz": "",
+          "notizVorn": false
+        },
+        {
+          "id": "station-2",
+          "zeitraum": "08/2018 – 03/2022",
+          "titel": "Sachbearbeiter/in Auftragsabwicklung",
+          "organisation": "Beispiel AG",
+          "ort": "Beispielhausen",
+          "zusatz": "",
+          "logo": "",
+          "punkte": [
+            "Bearbeitung von Kundenaufträgen im ERP-System",
+            "Ansprechpartner/in für Rückfragen zu Lieferterminen",
+            "Pflege von Stammdaten und Preislisten"
+          ],
+          "notiz": "",
+          "notizVorn": false
+        },
+        {
+          "id": "station-3",
+          "zeitraum": "03/2017 – 08/2017",
+          "titel": "Praktikum im Projektmanagement",
+          "organisation": "Vorlage & Co. KG",
+          "ort": "Musterstadt",
+          "zusatz": "",
+          "logo": "",
+          "punkte": [
+            "Mitarbeit bei der Planung einer Messeteilnahme",
+            "Auswertung von Kundenumfragen"
+          ],
+          "notiz": "Pflichtpraktikum im Rahmen des Studiums.",
+          "notizVorn": false
+        }
+      ],
+      "zeilen": []
     },
     {
-      "id": "station-3",
-      "from": "2017-03",
-      "to": "2017-08",
-      "period": "03/2017 - 08/2017",
-      "role": {
-        "de": "Praktikum im Projektmanagement",
-        "en": "Internship in Project Management"
-      },
-      "organization": "Vorlage & Co. KG",
-      "location": "Musterstadt",
-      "note": {
-        "de": "Pflichtpraktikum im Rahmen des Studiums.",
-        "en": ""
-      },
-      "tags": [],
-      "bullets": [
-        { "de": "Mitarbeit bei der Planung einer Messeteilnahme", "en": "" },
-        { "de": "Auswertung von Kundenumfragen", "en": "" }
+      "id": "qualifikation",
+      "titel": "Qualifikation",
+      "art": "eintraege",
+      "band": false,
+      "eintraege": [
+        {
+          "id": "weiterbildung-1",
+          "zeitraum": "01/2023 – 03/2023",
+          "titel": "Weiterbildung Agiles Projektmanagement",
+          "organisation": "Muster-Akademie",
+          "ort": "online",
+          "zusatz": "Zwölf Wochen berufsbegleitend",
+          "logo": "",
+          "punkte": [],
+          "notiz": "",
+          "notizVorn": false
+        },
+        {
+          "id": "studium",
+          "zeitraum": "Abschluss 07/2018",
+          "titel": "Bachelorstudium Betriebswirtschaftslehre, Schwerpunkt Organisation und Logistik",
+          "organisation": "Hochschule Musterstadt",
+          "ort": "",
+          "zusatz": "Bachelor of Arts (B.A.)",
+          "logo": "",
+          "punkte": [
+            "Bachelorarbeit 02/2018 – 06/2018: Optimierung der Lagerhaltung in einem mittelständischen Betrieb"
+          ],
+          "notiz": "",
+          "notizVorn": false
+        }
+      ],
+      "zeilen": []
+    },
+    {
+      "id": "ehrenamt",
+      "titel": "Ehrenamt",
+      "art": "eintraege",
+      "band": false,
+      "eintraege": [
+        {
+          "id": "ehrenamt-1",
+          "zeitraum": "seit 2019",
+          "titel": "Kassenwart/in",
+          "organisation": "Wanderverein Musterstadt e. V.",
+          "ort": "",
+          "zusatz": "",
+          "logo": "",
+          "punkte": [
+            "Führung der Vereinskasse und Erstellung des Jahresabschlusses"
+          ],
+          "notiz": "",
+          "notizVorn": false
+        }
+      ],
+      "zeilen": []
+    },
+    {
+      "id": "kenntnisse",
+      "titel": "Kenntnisse",
+      "art": "liste",
+      "band": false,
+      "eintraege": [],
+      "zeilen": [
+        {
+          "id": "zeile-1",
+          "beschriftung": "Sprachen",
+          "wert": "Deutsch (Muttersprache) · Englisch (Fließend, C1)"
+        },
+        {
+          "id": "zeile-2",
+          "beschriftung": "Microsoft Office",
+          "wert": "Excel (sehr gut) · Word · PowerPoint"
+        },
+        {
+          "id": "zeile-3",
+          "beschriftung": "Software",
+          "wert": "ERP-Systeme"
+        },
+        {
+          "id": "zeile-4",
+          "beschriftung": "Fachlich",
+          "wert": "Projektplanung · Auftragsabwicklung · Kundenkommunikation"
+        },
+        {
+          "id": "zeile-5",
+          "beschriftung": "Persönlich",
+          "wert": "Organisationstalent · Kommunikationsstärke · Zuverlässigkeit · Lösungsorientiertes Arbeiten"
+        },
+        {
+          "id": "zeile-6",
+          "beschriftung": "Führerschein",
+          "wert": "Klasse B"
+        },
+        {
+          "id": "zeile-7",
+          "beschriftung": "Interessen",
+          "wert": "Wandern · Fotografie · Kochen"
+        }
       ]
     }
   ],
-  "education": [
-    {
-      "id": "weiterbildung-1",
-      "from": "2023-01",
-      "to": "2023-03",
-      "period": "01/2023 - 03/2023",
-      "title": {
-        "de": "Weiterbildung Agiles Projektmanagement",
-        "en": "Training in Agile Project Management"
-      },
-      "organization": "Muster-Akademie",
-      "location": "online",
-      "detail": {
-        "de": "Zwölf Wochen berufsbegleitend",
-        "en": ""
-      },
-      "tags": []
-    },
-    {
-      "id": "studium",
-      "from": null,
-      "to": "2018-07",
-      "period": "07/2018",
-      "title": {
-        "de": "Bachelorstudium Betriebswirtschaftslehre",
-        "en": "Bachelor's Degree in Business Administration"
-      },
-      "organization": "Hochschule Musterstadt",
-      "location": "Musterstadt",
-      "detail": {
-        "de": "Schwerpunkt Organisation und Logistik",
-        "en": ""
-      },
-      "degree": {
-        "de": "Bachelor of Arts (B.A.)",
-        "en": "Bachelor of Arts (B.A.)"
-      },
-      "tags": []
-    },
-    {
-      "id": "abschlussarbeit",
-      "from": "2018-02",
-      "to": "2018-06",
-      "period": "02/2018 - 06/2018",
-      "title": {
-        "de": "Optimierung der Lagerhaltung in einem mittelständischen Betrieb",
-        "en": ""
-      },
-      "kind": {
-        "de": "Bachelorarbeit",
-        "en": "Bachelor's Thesis"
-      },
-      "organization": "Hochschule Musterstadt",
-      "tags": []
-    }
-  ],
-  "careerBreaks": [],
-  "careerBreakNote": {
-    "de": "",
-    "en": ""
-  },
-  "skills": {
-    "personal": [
-      { "de": "Organisationstalent", "en": "" },
-      { "de": "Kommunikationsstärke", "en": "" },
-      { "de": "Zuverlässigkeit", "en": "" },
-      { "de": "Lösungsorientiertes Arbeiten", "en": "" }
-    ],
-    "professional": [
-      { "de": "Projektplanung", "en": "", "tags": [] },
-      { "de": "Auftragsabwicklung", "en": "", "tags": [] },
-      { "de": "Kundenkommunikation", "en": "", "tags": [] }
-    ],
-    "it": [
-      {
-        "group": { "de": "Microsoft Office", "en": "" },
-        "items": [
-          { "de": "Excel (sehr gut)", "en": "" },
-          { "de": "Word", "en": "" },
-          { "de": "PowerPoint", "en": "" }
-        ]
-      },
-      {
-        "group": { "de": "ERP-Systeme", "en": "" },
-        "items": []
-      }
-    ],
-    "languages": [
-      {
-        "name": { "de": "Deutsch", "en": "German" },
-        "level": { "de": "Muttersprache", "en": "native" },
-        "cefr": null
-      },
-      {
-        "name": { "de": "Englisch", "en": "English" },
-        "level": { "de": "Fließend", "en": "fluent" },
-        "cefr": "C1"
-      }
-    ],
-    "interests": [
-      { "de": "Wandern", "en": "" },
-      { "de": "Fotografie", "en": "" },
-      { "de": "Kochen", "en": "" }
-    ]
-  },
-  "coverLetterDefault": {
-    "de": {
-      "salutationFallback": "Sehr geehrte Damen und Herren,",
-      "paragraphs": [
+  "vorlagen": {
+    "anschreiben": {
+      "anrede": "Sehr geehrte Damen und Herren,",
+      "absaetze": [
         "mit großem Interesse habe ich Ihre Ausschreibung für die Stelle als {{POSITION}} gelesen und bewerbe mich hiermit.",
         "{{EIGENER_TEXT}}",
         "Über die Gelegenheit, Sie in einem persönlichen Gespräch von mir zu überzeugen, freue ich mich sehr."
       ],
-      "closing": "Mit freundlichen Grüßen"
+      "gruss": "Mit freundlichen Grüßen"
     },
-    "en": {
-      "salutationFallback": "Dear Sir or Madam,",
-      "paragraphs": [],
-      "closing": "Kind regards"
-    }
-  },
-  "closingPageDefault": {
-    "de": {
-      "headline": "Vielen Dank für Ihre Zeit.",
-      "paragraphs": [
+    "abschluss": {
+      "titel": "Vielen Dank für Ihre Zeit.",
+      "absaetze": [
         "Habe ich Ihr Interesse geweckt?",
         "Dann erreichen Sie mich am besten unter {{TELEFON}}.",
         "Ich freue mich auf die Gelegenheit, Sie in einem persönlichen Gespräch kennenzulernen.",
         "Viele Grüße"
       ]
-    },
-    "en": {
-      "headline": "",
-      "paragraphs": []
     }
   }
 }

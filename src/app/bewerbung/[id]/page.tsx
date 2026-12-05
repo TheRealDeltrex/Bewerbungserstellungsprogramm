@@ -9,26 +9,12 @@
 // Mappe, und das Deckblatt ist die erste Seite, auf der man sie sieht.
 
 import Link from "next/link";
-import { speicher, MAX_PUNKTE } from "@/data/speicher";
-import {
-  bewerbungSichern,
-  bewerbungLoeschen,
-  stationSichern,
-  familienzeitSichern,
-} from "@/app/aktionen";
-import {
-  auszeitZeitraum,
-  familienzeit,
-  text,
-  vollerName,
-  FAMILIENZEIT_BESCHREIBUNG,
-  FAMILIENZEIT_TITEL,
-} from "@/domain/profile";
+import { speicher } from "@/data/speicher";
+import { bewerbungSichern, bewerbungLoeschen } from "@/app/aktionen";
+import { vollerName } from "@/domain/profile";
 import { betreff } from "@/domain/bewerbung";
-import { bildDatei } from "@/components/bildpfad";
 import { Bildplatz } from "@/app/bewerbung/[id]/Bildplatz";
 import { Farbfeld } from "@/app/bewerbung/[id]/Farbfeld";
-import { Unterpunkte } from "@/app/bewerbung/[id]/Unterpunkte";
 import { SCHRIFTEN, SIGNATUR_SCHRIFTEN, schriftStapel } from "@/domain/schriften";
 import {
   Mappe,
@@ -65,15 +51,15 @@ export default async function BewerbungBearbeiten({
 
   const bewerbung = await speicher.bewerbung(id);
   const profil = await speicher.profil(bewerbung.profileId);
-  const sprache = bewerbung.sprache;
   const profilName = vollerName(profil);
   const aktuell: ReiterId = REITER.find((r) => r.id === seite)?.id ?? "deckblatt";
 
   // Die Wortlaute aus dem Profil sind die Vorbelegung der Textfelder. Steht in
   // der Bewerbung nichts, zeigt das Feld den Vorlagentext — was drinsteht, ist
   // damit immer das, was auch im Dokument steht.
-  const briefVorlage = profil.coverLetterDefault[sprache];
-  const abschlussVorlage = profil.closingPageDefault[sprache];
+  const briefVorlage = profil.vorlagen.anschreiben;
+  const abschlussVorlage = profil.vorlagen.abschluss;
+  const ausgeblendet = new Set(bewerbung.ausgeblendet);
 
   return (
     <main className="editor">
@@ -85,6 +71,7 @@ export default async function BewerbungBearbeiten({
           <h1>{bewerbung.firma || "Neue Bewerbung"}</h1>
         </div>
         <div className="editor-kopf-knoepfe">
+          <Link href="/profil">Mein Profil</Link>
           <a href={`/mappe/${id}`}>Ganze Mappe ansehen</a>
           <a className="knopf" href={`/api/export/${id}`}>
             PDF herunterladen
@@ -131,13 +118,6 @@ export default async function BewerbungBearbeiten({
                   <label>
                     Datum
                     <input type="date" name="datum" defaultValue={bewerbung.datum} />
-                  </label>
-                  <label>
-                    Sprache
-                    <select key={sprache} name="sprache" defaultValue={sprache}>
-                      <option value="de">Deutsch</option>
-                      <option value="en">Englisch</option>
-                    </select>
                   </label>
                 </div>
 
@@ -335,7 +315,7 @@ export default async function BewerbungBearbeiten({
                     <input
                       name="anschreibenGruss"
                       defaultValue={
-                        bewerbung.anschreibenGruss ?? briefVorlage.closing
+                        bewerbung.anschreibenGruss ?? briefVorlage.gruss
                       }
                       placeholder="Viele Grüße sendet,"
                     />
@@ -378,190 +358,62 @@ export default async function BewerbungBearbeiten({
             <>
               <h2>Lebenslauf</h2>
 
+              <div className="karte">
+                <p className="hinweis">
+                  Der Inhalt des Lebenslaufs steht in Ihrem Profil und gilt für
+                  alle Bewerbungen. Hier wählen Sie nur, was in <em>dieser</em>{" "}
+                  Bewerbung erscheint.
+                </p>
+                <Link className="knopf" href="/profil?seite=lebenslauf">
+                  Lebenslauf-Inhalte bearbeiten
+                </Link>
+              </div>
+
               <form action={bewerbungSichern} className="karte">
                 <input type="hidden" name="id" value={id} />
                 <input type="hidden" name="bereich" value="lebenslauf" />
 
-                <h3>Beruflicher Werdegang</h3>
-                <p className="hinweis">
-                  Auswahl und Reihenfolge. Die Seiten brechen von selbst um,
-                  sobald eine voll ist.
-                </p>
-                {profil.experience.map((station) => (
-                  <label key={station.id} className="kasten">
-                    <input
-                      type="checkbox"
-                      name="stationen"
-                      value={station.id}
-                      defaultChecked={bewerbung.stationen.includes(station.id)}
-                    />
-                    <span>
-                      {station.period} — {text(station.role, sprache)},{" "}
-                      {station.organization}
-                    </span>
-                  </label>
-                ))}
-
-                <h3>Qualifikation</h3>
-                {profil.education.map((eintrag) => (
-                  <label key={eintrag.id} className="kasten">
-                    <input
-                      type="checkbox"
-                      name="ausbildung"
-                      value={eintrag.id}
-                      defaultChecked={bewerbung.ausbildung.includes(eintrag.id)}
-                    />
-                    <span>
-                      {eintrag.period} — {text(eintrag.title, sprache)}
-                    </span>
-                  </label>
+                <h3>Was soll in dieser Bewerbung erscheinen?</h3>
+                {profil.lebenslauf.map((abschnitt) => (
+                  <fieldset key={abschnitt.id} className="auswahl">
+                    <input type="hidden" name="alle" value={abschnitt.id} />
+                    <label className="kasten abschnittswahl">
+                      <input
+                        type="checkbox"
+                        name="sichtbar"
+                        value={abschnitt.id}
+                        defaultChecked={!ausgeblendet.has(abschnitt.id)}
+                      />
+                      <strong>{abschnitt.titel || "Ohne Überschrift"}</strong>
+                    </label>
+                    {[
+                      ...abschnitt.eintraege.map((e) => ({
+                        id: e.id,
+                        name: [e.zeitraum, e.titel, e.organisation].filter(Boolean).join(" — "),
+                      })),
+                      ...abschnitt.zeilen.map((z) => ({
+                        id: z.id,
+                        name: z.beschriftung || z.wert,
+                      })),
+                    ].map((teil) => (
+                      <label key={teil.id} className="kasten eingerueckt">
+                        <input type="hidden" name="alle" value={teil.id} />
+                        <input
+                          type="checkbox"
+                          name="sichtbar"
+                          value={teil.id}
+                          defaultChecked={!ausgeblendet.has(teil.id)}
+                        />
+                        <span>{teil.name || "(leer)"}</span>
+                      </label>
+                    ))}
+                  </fieldset>
                 ))}
 
                 <div className="knopfreihe">
-                  <button type="submit">Speichern</button>
+                  <button type="submit">Auswahl speichern</button>
                 </div>
               </form>
-
-              {/* Je Station eine Karte: Benennung, Notiz, Punkte und Logo an
-                  einer Stelle. Alles davon gehört zum Werdegang und nicht zur
-                  einzelnen Bewerbung — eine Änderung wirkt auf alle
-                  Bewerbungen. Derselbe Lebenslauf geht bei denselben
-                  Personaldienstleistern mehrfach ein, und zwei Fassungen
-                  derselben Station wären dort ein Widerspruch. */}
-              <h2>Stationen des Werdegangs</h2>
-              <p className="hinweis">
-                Was hier geändert wird, gilt für alle Bewerbungen — auch für
-                bereits gespeicherte.
-              </p>
-
-              {profil.careerBreaks.length > 0 ? (
-                <div className="karte">
-                  <h3>{familienzeit(profil, sprache).zeitraum} — Familienzeit</h3>
-                  <p className="hinweis">
-                    Die erste Station des Werdegangs. Sie hat keine eigene Zeile
-                    im Datensatz: Zeitraum und Wortlaut entstehen aus den
-                    Auszeiten. Ein geleertes Feld nimmt deshalb wieder die
-                    Vorgabe, es bleibt nicht leer.
-                  </p>
-
-                  <form action={familienzeitSichern}>
-                    <input type="hidden" name="id" value={id} />
-
-                    <div className="feldpaar">
-                      <label>
-                        Bezeichnung
-                        <input
-                          name="titel"
-                          defaultValue={profil.careerBreakTitle?.de ?? ""}
-                          placeholder={FAMILIENZEIT_TITEL}
-                        />
-                      </label>
-                      <label>
-                        Zeitraum
-                        <input
-                          name="zeitraum"
-                          defaultValue={profil.careerBreakPeriod ?? ""}
-                          placeholder={auszeitZeitraum(profil)}
-                        />
-                      </label>
-                    </div>
-
-                    <label>
-                      Beschreibung
-                      <input
-                        name="beschreibung"
-                        defaultValue={profil.careerBreakSubtitle?.de ?? ""}
-                        placeholder={FAMILIENZEIT_BESCHREIBUNG}
-                      />
-                    </label>
-
-                    <p className="hinweis">
-                      Der Satz unter dem Band. Leer lassen entfernt ihn.
-                    </p>
-                    <textarea
-                      name="notiz"
-                      rows={3}
-                      defaultValue={profil.careerBreakNote?.de ?? ""}
-                    />
-
-                    <div className="knopfreihe">
-                      <button type="submit">Familienzeit übernehmen</button>
-                    </div>
-                  </form>
-                </div>
-              ) : null}
-
-              {profil.experience.map((station) => (
-                <div className="karte" key={station.id}>
-                  <h3>
-                    {station.period} — {station.organization}
-                  </h3>
-
-                  <form action={stationSichern}>
-                    <input type="hidden" name="id" value={id} />
-                    <input type="hidden" name="stationId" value={station.id} />
-
-                    <div className="feldpaar">
-                      <label>
-                        Bezeichnung
-                        <input name="rolle" defaultValue={station.role.de} />
-                      </label>
-                      <label>
-                        Firma
-                        <input
-                          name="organisation"
-                          defaultValue={station.organization}
-                        />
-                      </label>
-                      <label>
-                        Ort
-                        <input name="ort" defaultValue={station.location ?? ""} />
-                      </label>
-                    </div>
-
-                    <p className="hinweis">
-                      Der nachgestellte Satz steht sonst unter den Punkten. Leer
-                      lassen entfernt ihn.
-                    </p>
-                    <textarea
-                      name="notiz"
-                      rows={2}
-                      defaultValue={station.note?.de ?? ""}
-                    />
-                    <label className="kasten">
-                      <input
-                        type="checkbox"
-                        name="notizVorn"
-                        value="ja"
-                        defaultChecked={station.noteBefore ?? false}
-                      />
-                      <span>Satz über die Punkte stellen statt darunter</span>
-                    </label>
-
-                    <div className="knopfreihe">
-                      <button type="submit">Station übernehmen</button>
-                    </div>
-                  </form>
-
-                  <Unterpunkte
-                    id={id}
-                    stationId={station.id}
-                    beschriftung={`Tätigkeitsschwerpunkte — eine Zeile je Punkt, höchstens ${MAX_PUNKTE}`}
-                    punkte={(station.bullets ?? []).map((b) => text(b, sprache))}
-                    hoechstzahl={MAX_PUNKTE}
-                  />
-
-                  <Bildplatz
-                    id={id}
-                    verwendung="stationsLogo"
-                    stationId={station.id}
-                    beschriftung="Logo"
-                    datei={station.logo ? bildDatei(station.logo) : undefined}
-                    seitenverhaeltnis={22 / 9}
-                    mitZuschnitt={false}
-                  />
-                </div>
-              ))}
             </>
           )}
 
@@ -582,14 +434,14 @@ export default async function BewerbungBearbeiten({
                 </p>
                 <input
                   name="abschlussTitel"
-                  defaultValue={bewerbung.abschlussTitel ?? abschlussVorlage.headline}
-                  placeholder={abschlussVorlage.headline}
+                  defaultValue={bewerbung.abschlussTitel ?? abschlussVorlage.titel}
+                  placeholder={abschlussVorlage.titel}
                 />
                 <textarea
                   name="abschlussAbsaetze"
                   rows={8}
                   defaultValue={(
-                    bewerbung.abschlussAbsaetze ?? abschlussVorlage.paragraphs
+                    bewerbung.abschlussAbsaetze ?? abschlussVorlage.absaetze
                   ).join("\n\n")}
                 />
 
@@ -637,7 +489,7 @@ export default async function BewerbungBearbeiten({
                           fontSize: `${s.groesse}pt`,
                         }}
                       >
-                        {profil.profile.firstName} {profil.profile.lastName}
+                        {profilName}
                       </span>
                       <strong>{s.name}</strong> — {s.charakter}
                     </li>

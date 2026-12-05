@@ -2,7 +2,7 @@
 // Foto und Firmenlogo.
 
 import type { Bewerbung } from "@/domain/bewerbung";
-import { vollerName, type Profil } from "@/domain/profile";
+import { fusszeile, vollerName, type Profil } from "@/domain/profile";
 import { dokumentName } from "@/domain/bewerbung";
 import { bildPfad } from "@/components/bildpfad";
 import { Bild } from "@/components/Bild";
@@ -51,7 +51,7 @@ export function Deckblatt({ profil, bewerbung }: { profil: Profil; bewerbung: Be
           color: lesbareSchrift(bewerbung.fusszeilenfarbe),
         }}
       >
-        {profil.profile.footerLine}
+        {fusszeile(profil)}
       </div>
     </div>
   );

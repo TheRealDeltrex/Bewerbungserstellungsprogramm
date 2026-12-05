@@ -157,4 +157,15 @@ function migriere(datenbank: DatabaseSync): void {
     }
     datenbank.exec("PRAGMA user_version = 8");
   }
+
+  if (stand.user_version < 9) {
+    // Der Lebenslauf besteht aus frei anlegbaren Abschnitten. Eine Bewerbung
+    // merkt sich nur noch, was sie davon ausblendet. Die alten Spalten
+    // `stationen` und `ausbildung` bleiben stehen, werden aber nicht mehr
+    // gelesen.
+    datenbank.exec(
+      "ALTER TABLE bewerbung ADD COLUMN ausgeblendet TEXT NOT NULL DEFAULT '[]'",
+    );
+    datenbank.exec("PRAGMA user_version = 9");
+  }
 }

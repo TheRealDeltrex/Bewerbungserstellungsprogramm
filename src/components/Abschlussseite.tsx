@@ -14,15 +14,15 @@ export function Abschlussseite({
   profil: Profil;
   bewerbung: Bewerbung;
 }) {
-  const vorlage = profil.closingPageDefault[bewerbung.sprache];
+  const vorlage = profil.vorlagen.abschluss;
   const signatur = signaturSchrift(bewerbung.signaturSchrift);
   const name = dokumentName(bewerbung, vollerName(profil));
   // Wortlaut der Bewerbung, sonst der aus dem Profil. Wie bei der Grußformel
   // ist „leer" eine gültige Antwort und keine Aufforderung, die Vorlage zu
   // nehmen — darum `??`.
-  const titel = bewerbung.abschlussTitel ?? vorlage.headline;
-  const absaetze = (bewerbung.abschlussAbsaetze ?? vorlage.paragraphs)
-    .map((absatz) => fuelle(absatz, { TELEFON: profil.profile.phone }))
+  const titel = bewerbung.abschlussTitel ?? vorlage.titel;
+  const absaetze = (bewerbung.abschlussAbsaetze ?? vorlage.absaetze)
+    .map((absatz) => fuelle(absatz, { TELEFON: profil.person.telefon }))
     .filter((absatz) => absatz.trim().length > 0);
 
   return (
@@ -46,7 +46,7 @@ export function Abschlussseite({
 
       <div className="abschluss-text">
         {absaetze.map((absatz, i) => (
-          <p key={i}>{hervorgehobeneNummer(absatz, profil.profile.phone)}</p>
+          <p key={i}>{hervorgehobeneNummer(absatz, profil.person.telefon)}</p>
         ))}
       </div>
 

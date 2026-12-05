@@ -3,7 +3,7 @@
 
 import type { Bewerbung } from "@/domain/bewerbung";
 import { anrede, betreff, fuelle, dokumentName } from "@/domain/bewerbung";
-import { vollerName, type Profil } from "@/domain/profile";
+import { fusszeile, vollerName, type Profil } from "@/domain/profile";
 import { bildPfad } from "@/components/bildpfad";
 import { lesbareSchrift } from "@/domain/farbe";
 
@@ -14,7 +14,7 @@ export function Anschreiben({
   profil: Profil;
   bewerbung: Bewerbung;
 }) {
-  const vorlage = profil.coverLetterDefault[bewerbung.sprache];
+  const vorlage = profil.vorlagen.anschreiben;
   const name = dokumentName(bewerbung, vollerName(profil));
   // Ein nicht gefüllter Platzhalter darf keine leere Zeile hinterlassen — im
   // fertigen Brief fällt so eine Lücke sofort auf.
@@ -25,7 +25,7 @@ export function Anschreiben({
   // Grußformel: der eingetragene Wortlaut, sonst der aus dem Profil. Ein leerer
   // Eintrag ist eine Entscheidung und lässt die Zeile weg — deshalb `??` statt
   // `||`, sonst käme die Vorlage zurück, sobald man das Feld leert.
-  const gruss = (bewerbung.anschreibenGruss ?? vorlage.closing).trim();
+  const gruss = (bewerbung.anschreibenGruss ?? vorlage.gruss).trim();
 
   return (
     <div className="sheet mappe">
@@ -41,7 +41,7 @@ export function Anschreiben({
           <p className="brief-betreff">{betreff(bewerbung)}</p>
         ) : null}
 
-        <p>{anrede(bewerbung, vorlage.salutationFallback)}</p>
+        <p>{anrede(bewerbung, vorlage.anrede)}</p>
 
         {absaetze.map((absatz, i) => (
           <p key={i}>{absatz}</p>
@@ -69,7 +69,7 @@ export function Anschreiben({
           color: lesbareSchrift(bewerbung.fusszeilenfarbe),
         }}
       >
-        {profil.profile.footerLine}
+        {fusszeile(profil)}
       </div>
     </div>
   );

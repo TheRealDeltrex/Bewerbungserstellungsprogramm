@@ -14,9 +14,14 @@ export default async function Start() {
     <main className="werkbank">
       <h1>Bewerbungserstellungsprogramm</h1>
 
-      <form action={neueBewerbung}>
-        <button type="submit">Neue Bewerbung</button>
-      </form>
+      <div className="start-knoepfe">
+        <form action={neueBewerbung}>
+          <button type="submit">Neue Bewerbung</button>
+        </form>
+        <Link className="knopf zweitrangig" href="/profil">
+          Mein Profil und Lebenslauf
+        </Link>
+      </div>
 
       {bewerbungen.length === 0 ? (
         <p>Noch keine Bewerbung angelegt.</p>

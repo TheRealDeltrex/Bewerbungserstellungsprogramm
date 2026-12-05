@@ -4,8 +4,13 @@
 // Felder da und nicht nur eingebettet im Dokumenttext — ein späteres
 // Buchführungstool muss sie übernehmen können, ohne PDFs zu parsen.
 
-import type { Sprache } from "./profile";
-import type { SchriftId, SignaturSchriftId } from "./schriften";
+import type { Profil, Sprache } from "./profile";
+import {
+  SCHRIFT_STANDARD,
+  SIGNATUR_STANDARD,
+  type SchriftId,
+  type SignaturSchriftId,
+} from "./schriften";
 
 /**
  * Bildausschnitt: Bildmitte in Prozent (`x`, `y`) und Vergrößerung (`zoom`).
@@ -171,7 +176,7 @@ export type Bewerbung = {
    */
   anschreibenBetreff?: string;
 
-  /** Frei editierbar, vorbelegt aus `coverLetterDefault`. */
+  /** Frei editierbar, vorbelegt aus den Vorlagen im Profil. */
   anschreibenAbsaetze: string[];
 
   /**
@@ -185,14 +190,17 @@ export type Bewerbung = {
 
   /**
    * Überschrift und Absätze der Abschlussseite. Wie bei der Grußformel heißt
-   * `undefined`: es gilt der Wortlaut aus `closingPageDefault`.
+   * `undefined`: es gilt der Wortlaut aus den Vorlagen im Profil.
    */
   abschlussTitel?: string;
   abschlussAbsaetze?: string[];
 
-  /** Auswahl und Reihenfolge im Lebenslauf — keine Umformulierung. */
-  stationen: string[];
-  ausbildung: string[];
+  /**
+   * Was der Lebenslauf dieser Bewerbung weglässt: Kennungen von Abschnitten,
+   * Einträgen und Zeilen aus dem Profil. Ausgeblendet statt ausgewählt, damit
+   * ein neu angelegter Eintrag in allen Bewerbungen sofort erscheint.
+   */
+  ausgeblendet: string[];
 
   /**
    * Die Ablage zur ausgeschriebenen Stelle. Steht in keinem Dokument — sie
@@ -247,4 +255,40 @@ export function fuelle(
     const wert = werte[name];
     return wert === undefined ? treffer : wert;
   });
+}
+
+/**
+ * Eine Bewerbung mit allen Vorgabewerten: Farben und Schriften der
+ * Referenzmappe, Texte aus den Vorlagen im Profil, keine Bilder. Grundlage
+ * jeder neuen Bewerbung und der Lebenslauf-Vorschau im Profil.
+ */
+export function vorgabeBewerbung(profil: Profil, id: string, datum: string): Bewerbung {
+  return {
+    id,
+    profileId: profil.id,
+    sprache: "de",
+    firma: "",
+    position: "",
+    datum,
+    zuschnittDeckblatt: ZUSCHNITT_STANDARD,
+    zuschnittAbschluss: ZUSCHNITT_STANDARD,
+    schrift: SCHRIFT_STANDARD,
+    signaturSchrift: SIGNATUR_STANDARD,
+    name: "",
+    nameFett: false,
+    deckblattZeile: "Ihr neuer",
+    akzentfarbe: "#1c4e80",
+    kopfzeilenfarbe: "#e9e9ea",
+    fusszeilenfarbe: "#3c3c3b",
+    abschlussSeitenfarbe: "#3c3c3b",
+    abschlussSchriftfarbe: "#ffffff",
+    anschreibenAbsaetze: profil.vorlagen.anschreiben.absaetze,
+    anschreibenGruss: profil.vorlagen.anschreiben.gruss,
+    abschlussTitel: profil.vorlagen.abschluss.titel,
+    abschlussAbsaetze: profil.vorlagen.abschluss.absaetze,
+    // Der ganze Lebenslauf; ausblenden lässt sich je Bewerbung.
+    ausgeblendet: [],
+    // Die Ablage zur Stelle ist vollständig freiwillig und startet leer.
+    stellenanzeige: {},
+  };
 }

@@ -1,159 +1,178 @@
-// Das Profil: Fakten, die über alle Bewerbungen gleich bleiben.
+// Das Profil: alles, was über alle Bewerbungen gleich bleibt.
 //
-// Zweisprachig aufgebaut — Fakten einmal, Wortlaute pro Sprache. Die
-// `en`-Felder sind im Seed leer und werden von Hand gepflegt; `text()` fällt
-// deshalb auf Deutsch zurück, statt eine Lücke ins Dokument zu schreiben.
+// Der Lebenslauf besteht aus frei anlegbaren Abschnitten. Jeder Abschnitt hat
+// eine von drei Formen:
+//
+//   - "eintraege": datierte Einträge mit Bezeichnung, Firma/Ort, Logo,
+//     Punkten und einem Satz (Werdegang, Ausbildung, Ehrenamt, …)
+//   - "liste": Zeilen aus Beschriftung und Wert (Kenntnisse, Sprachen, …)
+//   - "persoenlich": die persönlichen Angaben aus `person`
+//
+// Titel, Reihenfolge und Inhalt bestimmt die Person selbst. Eine Bewerbung
+// kann einzelne Abschnitte und Einträge ausblenden, ändert aber nie deren
+// Wortlaut: der Lebenslauf ist ein Tatsachendokument und soll in jeder Mappe
+// gleich lauten.
 
 export type Sprache = "de" | "en";
 
-export type Zweisprachig = { de: string; en: string };
+export const PROFIL_SCHEMA = 2;
 
-/** Wortlaut in der gewünschten Sprache, mit Rückfall auf Deutsch. */
-export function text(w: Zweisprachig | undefined, sprache: Sprache): string {
-  if (!w) return "";
-  const gewuenscht = w[sprache];
-  return gewuenscht?.trim() ? gewuenscht : w.de;
-}
+/** Höchstzahl der Punkte je Eintrag — mehr liest niemand, und die Seite läuft über. */
+export const MAX_PUNKTE = 10;
 
-export type Station = {
-  id: string;
-  from: string | null;
-  to: string | null;
-  /** Vorformatierter Zeitraum aus dem Datensatz, z. B. „10/2024 - 12/2024". */
-  period: string;
-  role: Zweisprachig;
-  organization: string;
-  organizationLong?: string;
-  location?: string;
-  logo?: string;
-  note?: Zweisprachig;
-  /** Die Notiz steht sonst unter den Punkten; hier steht sie darüber. */
-  noteBefore?: boolean;
-  bullets?: Zweisprachig[];
-  tags: string[];
+export type Verweis = { beschriftung: string; url: string };
+
+export type Person = {
+  vorname: string;
+  nachname: string;
+  /** Berufsbezeichnung unter dem Namen, z. B. „Projektkoordination". */
+  berufsbezeichnung: string;
+  /** Akademischer Grad hinter der Berufsbezeichnung, z. B. „B.A.". */
+  titelzusatz: string;
+  /** `JJJJ-MM-TT` oder leer — die Angabe ist freiwillig. */
+  geburtsdatum: string;
+  geburtsort: string;
+  strasse: string;
+  plz: string;
+  ort: string;
+  telefon: string;
+  email: string;
+  verweise: Verweis[];
+  /**
+   * Fußzeile aller Seiten. Leer heißt: aus Adresse, Telefon und E-Mail
+   * zusammengesetzt (siehe `fusszeile()`).
+   */
+  fusszeile: string;
 };
 
-export type Ausbildung = {
+export type Eintrag = {
   id: string;
-  from: string | null;
-  to: string | null;
-  period: string;
-  title: Zweisprachig;
-  kind?: Zweisprachig;
-  organization: string;
-  location?: string;
-  detail?: Zweisprachig;
-  degree?: Zweisprachig;
-  credential?: string;
-  tags: string[];
+  /** Frei formuliert, z. B. „04/2022 – heute" oder „Abschluss 07/2018". */
+  zeitraum: string;
+  titel: string;
+  /** Firma, Schule, Hochschule … */
+  organisation: string;
+  ort: string;
+  /** Zusatz hinter Firma und Ort, z. B. der Abschluss. */
+  zusatz: string;
+  /** Dateiname in `data/images`, oder leer. */
+  logo: string;
+  punkte: string[];
+  /** Ein Satz unter (oder über) den Punkten. */
+  notiz: string;
+  notizVorn: boolean;
 };
 
-export type Auszeit = {
+export type Zeile = { id: string; beschriftung: string; wert: string };
+
+export type Abschnittsart = "eintraege" | "liste" | "persoenlich";
+
+export type LebenslaufAbschnitt = {
   id: string;
-  from: string;
-  to: string;
-  period: string;
-  label: Zweisprachig;
+  titel: string;
+  art: Abschnittsart;
+  /** Nur bei `eintraege`: Firma/Ort in einem farbigen Band hervorheben. */
+  band: boolean;
+  eintraege: Eintrag[];
+  zeilen: Zeile[];
 };
 
 export type Profil = {
-  profile: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    headline: Zweisprachig;
-    degreeSuffix: string;
-    birthDate: string;
-    birthPlace: string;
-    address: { street: string; postalCode: string; city: string };
-    addressShort: string;
-    email: string;
-    phone: string;
-    footerLine: string;
-    links: { label: string; url: string; display?: string }[];
-    licences: { de: string; en: string; deLong?: string };
+  schemaVersion: typeof PROFIL_SCHEMA;
+  id: string;
+  person: Person;
+  lebenslauf: LebenslaufAbschnitt[];
+  vorlagen: {
+    anschreiben: { anrede: string; absaetze: string[]; gruss: string };
+    abschluss: { titel: string; absaetze: string[] };
   };
-  experience: Station[];
-  education: Ausbildung[];
-  careerBreaks: Auszeit[];
-  careerBreakNote: Zweisprachig;
-  /**
-   * Wortlaut und Zeitraum der Familienzeit, wie sie im Werdegang steht.
-   *
-   * Alle drei Felder sind nachgepflegt und dürfen fehlen: der Seed kennt sie
-   * nicht, und dann gilt, was `familienzeit()` einsetzt und errechnet. Ohne
-   * diesen Rückfall verlöre ein bestehender Datensatz seine erste Station.
-   */
-  careerBreakTitle?: Zweisprachig;
-  careerBreakSubtitle?: Zweisprachig;
-  /** Vorformatiert wie bei den Stationen, z. B. „01/2025 – 03/2026". */
-  careerBreakPeriod?: string;
-  skills: {
-    personal: Zweisprachig[];
-    professional: Zweisprachig[];
-    it: { group: Zweisprachig; items: Zweisprachig[] }[];
-    languages: { name: Zweisprachig; level: Zweisprachig; cefr: string | null }[];
-    interests: Zweisprachig[];
-  };
-  coverLetterDefault: Record<
-    Sprache,
-    { salutationFallback: string; paragraphs: string[]; closing: string }
-  >;
-  closingPageDefault: Record<Sprache, { headline: string; paragraphs: string[] }>;
 };
 
-/**
- * Die Familienzeit als Eintrag des Werdegangs.
- *
- * Sie steht chronologisch als erste Station und nicht als Randnotiz — dort
- * sucht der Leser die Lücke, und ein auslesendes System bekommt sie als
- * datierten Eintrag. Anders als die übrigen Stationen hat sie keine eigene
- * Zeile im Datensatz, sondern entsteht aus den Auszeiten: der Zeitraum spannt
- * von der frühesten bis zur spätesten. Was von Hand gepflegt wurde, gilt vor
- * der Rechnung.
- */
-export type Familienzeit = {
-  titel: string;
-  beschreibung: string;
-  zeitraum: string;
-  notiz: string;
-};
-
-export const FAMILIENZEIT_TITEL = "Familienzeit";
-export const FAMILIENZEIT_BESCHREIBUNG =
-  "Elternzeit";
-
-export function familienzeit(p: Profil, sprache: Sprache): Familienzeit {
-  return {
-    titel: text(p.careerBreakTitle, sprache) || FAMILIENZEIT_TITEL,
-    beschreibung:
-      text(p.careerBreakSubtitle, sprache) || FAMILIENZEIT_BESCHREIBUNG,
-    zeitraum: p.careerBreakPeriod?.trim() || auszeitZeitraum(p),
-    notiz: text(p.careerBreakNote, sprache),
-  };
-}
-
-/** Von der frühesten bis zur spätesten Auszeit — „01/2025 – 03/2026". */
-export function auszeitZeitraum(p: Profil): string {
-  const pausen = p.careerBreaks;
-  if (pausen.length === 0) return "";
-  const von = pausen.reduce((a, b) => (a.from < b.from ? a : b)).from;
-  const bis = pausen.reduce((a, b) => (a.to > b.to ? a : b)).to;
-  return `${monat(von)} – ${monat(bis)}`;
-}
-
-/** „2025-01" → „01/2025". */
-function monat(iso: string): string {
-  const [jahr, monatsteil] = iso.split("-");
-  return `${monatsteil}/${jahr}`;
-}
+export const ABSCHNITTSARTEN: { id: Abschnittsart; titel: string; hinweis: string }[] = [
+  {
+    id: "eintraege",
+    titel: "Einträge mit Zeitraum",
+    hinweis: "Für Werdegang, Ausbildung, Weiterbildung, Ehrenamt …",
+  },
+  {
+    id: "liste",
+    titel: "Liste aus Beschriftung und Wert",
+    hinweis: "Für Kenntnisse, Sprachen, Interessen …",
+  },
+  {
+    id: "persoenlich",
+    titel: "Persönliche Daten",
+    hinweis: "Zeigt Adresse, Geburtsdatum, Telefon, E-Mail und Links.",
+  },
+];
 
 export function vollerName(p: Profil): string {
-  return `${p.profile.firstName} ${p.profile.lastName}`;
+  return [p.person.vorname, p.person.nachname].filter(Boolean).join(" ");
 }
 
-/** „15.05.1990 in Musterstadt" — das Format des Lebenslaufs. */
+/** „15.05.1990 in Musterstadt" — fehlende Teile fallen weg. */
 export function geburtsangabe(p: Profil): string {
-  const [jahr, monat, tag] = p.profile.birthDate.split("-");
-  return `${tag}.${monat}.${jahr} in ${p.profile.birthPlace}`;
+  const { geburtsdatum, geburtsort } = p.person;
+  const [jahr, monat, tag] = geburtsdatum.split("-");
+  const datum = jahr && monat && tag ? `${tag}.${monat}.${jahr}` : "";
+  if (datum && geburtsort) return `${datum} in ${geburtsort}`;
+  return datum || (geburtsort ? `in ${geburtsort}` : "");
+}
+
+export function adresse(p: Profil): string {
+  const { strasse, plz, ort } = p.person;
+  const stadt = [plz, ort].filter(Boolean).join(" ");
+  return [strasse, stadt].filter(Boolean).join(", ");
+}
+
+/** Die Fußzeile: eingetragen, sonst Adresse | Telefon | E-Mail. */
+export function fusszeile(p: Profil): string {
+  if (p.person.fusszeile.trim()) return p.person.fusszeile;
+  return [adresse(p), p.person.telefon, p.person.email]
+    .filter((teil) => teil.trim())
+    .join("  |  ");
+}
+
+/** Die URL ohne `https://` und `www.` — so steht sie lesbar im Dokument. */
+export function anzeigeUrl(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+}
+
+export function neueKennung(praefix: string): string {
+  return `${praefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export function leererEintrag(): Eintrag {
+  return {
+    id: neueKennung("e"),
+    zeitraum: "",
+    titel: "",
+    organisation: "",
+    ort: "",
+    zusatz: "",
+    logo: "",
+    punkte: [],
+    notiz: "",
+    notizVorn: false,
+  };
+}
+
+export function leererAbschnitt(art: Abschnittsart, titel: string): LebenslaufAbschnitt {
+  return {
+    id: neueKennung("a"),
+    titel,
+    art,
+    band: art === "eintraege",
+    eintraege: [],
+    zeilen: [],
+  };
+}
+
+/** Alle Kennungen, die eine Bewerbung ausblenden kann: Abschnitte und Einträge. */
+export function alleKennungen(p: Profil): string[] {
+  return p.lebenslauf.flatMap((a) => [
+    a.id,
+    ...a.eintraege.map((e) => e.id),
+    ...a.zeilen.map((z) => z.id),
+  ]);
 }

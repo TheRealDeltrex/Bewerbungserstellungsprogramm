@@ -59,7 +59,7 @@ Diese überstimmen jede andere Designentscheidung:
 | KI | **Nicht im Tool.** Anschreiben entstehen extern, werden eingefügt. Siehe „Seams" |
 | Bewerbungs-Tracking | **Nicht im Tool.** Siehe „Seams" |
 | Anlagen (Zeugnisse) | Nicht verwaltet — werden manuell an die Mail gehängt |
-| Sprachen | DE + EN. Fakten einmal, Wortlaute pro Sprache (zweisprachige Felder) |
+| Sprachen | Programm und Dokumente auf Deutsch. Das Profil ist einsprachig; `bewerbung.sprache` bleibt als Feld für das Buchführungs-Seam, steuert aber nichts |
 | Persistenz | Jede Bewerbung bleibt im Tool gespeichert und wieder aufrufbar. PDF ist Export, nicht Speicherort |
 | Export | Sammel-PDF als Normalfall, jede Seite/jeder Abschnitt einzeln exportierbar |
 | Speicherort Export | Speicherdialog pro Export, letzter Pfad wird gemerkt |
@@ -76,11 +76,18 @@ Abschlussseite und ist kein `Abschnitt` — sonst stünde er im Export zur Wahl.
 |---|---|---|
 | 01 Deckblatt | Ein Layout, kein Umschalter in v1 | Zeile über der Jobbezeichnung (vorbelegt „Ihr neuer", frei änderbar), Jobbezeichnung, Foto, Firmenlogo, Textschrift der ganzen Mappe, Farben für Überschriften/Kopfband/Fußband |
 | 02 Anschreiben | Kopf-/Fußzeile identisch zum Deckblatt | Freier Text, vorbelegt mit Standardwortlaut, **uneingeschränkt editierbar**; Betreffzeile (leer = aus Deckblattzeile und Position wie bisher), Grußformel, Name und Unterschriftenbild |
-| 03 Lebenslauf | Feste Form: **Entwurf A**, Familienzeit als erste Station im Werdegang, sofern Auszeiten gepflegt sind (Wortlaut und Zeitraum pflegbar, Vorgabe aus den Auszeiten). **Feste A4-Blätter in variabler Anzahl** — `src/components/Blattsatz.tsx` misst die Blockhöhen und verteilt sie, ein fortlaufender Abschnitt bekommt oben „(Fortsetzung)" | Auswahl und Reihenfolge (je Bewerbung); je Station Benennung, Firma, Ort, nachgestellter Satz (wahlweise vorangestellt), Tätigkeitsschwerpunkte (höchstens 10) und Logo, dazu die Familienzeit mit Bezeichnung, Zeitraum, Beschreibung und Satz — alles davon gilt profilweit |
-| 04 Abschlussseite | — | Überschrift und Text (vorbelegt aus der Vorlage), Seitenfarbe, Schriftfarbe, Foto, Schreibschrift der Unterschrift (4 zur Wahl) |
+| 03 Lebenslauf | Layout A. **Feste A4-Blätter in variabler Anzahl** — `src/components/Blattsatz.tsx` misst die Blockhöhen und verteilt sie, ein fortlaufender Abschnitt bekommt oben „(Fortsetzung)" | Abschnitte, Einträge und Listenzeilen ein- oder ausblenden (je Bewerbung, `ausgeblendet`). Inhalt, Titel und Reihenfolge der Abschnitte pflegt man im Profil |
+| 04 Abschlussseite | — | Überschrift und Text (vorbelegt aus den Textvorlagen im Profil), Seitenfarbe, Schriftfarbe, Foto, Schreibschrift der Unterschrift (4 zur Wahl) |
 
 Eine gemeinsame **Überschriftenfarbe** gilt für Deckblatt, Anschreiben und Lebenslauf.
 Die Abschlussseite hat eigene Seiten- und Schriftfarbe.
+
+Der Lebenslauf besteht aus frei anlegbaren Abschnitten (`profil.lebenslauf`) in drei
+Formen: `eintraege` (datiert, mit Firma/Ort, Zusatz, Logo, höchstens 10 Punkten und
+einem Satz davor oder danach), `liste` (Beschriftung und Wert) und `persoenlich` (die
+Angaben aus `profil.person`). Bearbeitet wird unter `/profil`. Ältere Profile
+(`schemaVersion` 1) wandelt `src/domain/profilUmwandlung.ts` beim ersten Lesen um und
+legt die alte Datei als `profil.fassung-1.json` daneben.
 
 Lebenslauf-Inhalte sind kuratierte Wortlaute. Sie werden von Hand gepflegt und gelten
 dann für alle Bewerbungen; es gibt keine automatische Umformulierung und keine Fassung
