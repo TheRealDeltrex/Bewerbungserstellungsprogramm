@@ -1,5 +1,7 @@
 # Bewerbungserstellungsprogramm
 
+[Projektseite und Beispielmappe](https://therealdeltrex.github.io/Bewerbungserstellungsprogramm/) · [Aktuelle Version](https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases/latest)
+
 Erstellt vollständige Bewerbungsmappen als PDF: Deckblatt, Anschreiben, Lebenslauf und
 Abschlussseite. Die PDFs haben eine echte Textebene, damit Bewerbermanagement-Systeme
 (ATS) und KI-Werkzeuge sie sauber auslesen können, und tragen keinerlei Kopierschutz.

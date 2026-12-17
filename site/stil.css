@@ -128,6 +128,8 @@ p { margin: 0 0 1em; }
 .held .knopf-voll:hover { background: #fff0d6; }
 .held .knopf-rand { border: 1px solid #aebed1; color: #fff; }
 .held .knopf-rand:hover { background: #fff; color: #10263e; }
+.status p { margin: .7rem 0 0; max-width: 48rem; }
+.status .knoepfe { margin-top: 1.25rem; }
 .held :focus-visible { outline-color: #fff; }
 .kopf { background: #fff; }
 .status { border-left: 3px solid #bf8947; padding: 1rem; background: #faf6ef; margin: 2rem 0 0; }

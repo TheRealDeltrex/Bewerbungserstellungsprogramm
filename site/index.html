@@ -7,7 +7,7 @@
 <meta name="description" content="Ein Profil, mehrere Bewerbungen. Wählen Sie passende Projekte und Seiten aus und exportieren Sie Ihre Mappe lokal als durchsuchbare PDF.">
 <meta property="og:title" content="Bewerbungserstellungsprogramm">
 <meta property="og:description" content="Eine Beispielmappe zum Durchblättern und ein Einblick in Version 1.1.0.">
-<meta property="og:image" content="bilder/logo.png">
+<meta property="og:image" content="https://therealdeltrex.github.io/Bewerbungserstellungsprogramm/bilder/logo.png">
 <meta name="theme-color" content="#10263e">
 <link rel="icon" href="bilder/logo.png" type="image/png">
 <link rel="preload" href="schrift/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +43,7 @@
         <p class="einleitung">Pflegen Sie Ihren Lebenslauf einmal. Wählen Sie für jede Stelle die passenden Projekte aus und stellen Sie Ihre Mappe mit einem persönlichen Anschreiben zusammen.</p>
         <div class="knoepfe">
           <a class="knopf knopf-voll" href="#mappe">Beispielmappe ansehen <span aria-hidden="true">↓</span></a>
-          <a class="knopf knopf-rand" href="#version">Was ist neu?</a>
+          <a class="knopf knopf-rand" href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases/latest">Zum Download</a>
         </div>
         <p class="kleingedrucktes">Lokal gespeichert · Ohne Konto · Durchsuchbare PDF</p>
       </div>
@@ -122,7 +122,17 @@ Erstellung von Terminplänen und Statusberichten</pre>
         <li><h3>Platz auf der Seite steuern</h3>
           <p>Wählen Sie kompakte, normale oder großzügige Abstände. Sie entscheiden, ob Fotos, Logos, Geburtsangaben und Profilverweise erscheinen.</p></li>
       </ol>
-      <p class="status">Die Anwendung befindet sich in privater Entwicklung. Aktuell gibt es keinen öffentlichen Download.</p>
+      <div class="status">
+        <h3>Version 1.1.0 herunterladen</h3>
+        <p>Die lokale Webanwendung ist als Quellcode verfügbar. Entpacken Sie unter
+          „Assets“ die Datei „Source code (zip)“ nach dem Download. Für den Start
+          benötigen Sie Node.js, Chromium über Playwright und Python mit PyMuPDF.
+          Ein Desktop-Installer ist noch in Arbeit.</p>
+        <div class="knoepfe">
+          <a class="knopf knopf-voll" href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases/tag/v1.1.0">Version auf GitHub öffnen</a>
+          <a class="knopf knopf-rand" href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm#voraussetzungen">Startanleitung</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -154,7 +164,7 @@ Erstellung von Terminplänen und Statusberichten</pre>
 
 <footer class="fuss">
   <div class="rahmen fuss-innen">
-    <p>Bewerbungserstellungsprogramm · Version 1.1.0</p>
+    <p><a href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm">Bewerbungserstellungsprogramm auf GitHub</a> · GPL-3.0</p>
     <a href="#inhalt">Nach oben ↑</a>
   </div>
 </footer>
