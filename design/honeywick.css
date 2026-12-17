@@ -1,0 +1,29 @@
+/* Firmenfarben ausschließlich für die fiktive Beispielmappe. */
+:root {
+  --band-kopf: #fffaf0;
+  --band-fuss: #08272b;
+  --accent: #006963;
+  --ink: #08272b;
+  --band: #ebf6f4;
+  --gold: #cf8000;
+}
+
+.band-kopf { border-bottom: .6mm solid var(--gold); }
+.band-fuss { border-top: .6mm solid var(--gold); }
+
+/* Den transparenten Außenrand des quadratischen Logos ausblenden. */
+.firmenlogo {
+  width: 72mm;
+  height: 23mm;
+  overflow: hidden;
+}
+.firmenlogo img {
+  display: block;
+  width: 100%;
+  max-height: none;
+  transform: translate(-.8%, -31.8%);
+}
+
+.entry-band { border-left-color: var(--gold); }
+.abschluss-foto { outline: .8mm solid var(--gold); }
+.abschluss-signatur { color: #ffcb71; }
