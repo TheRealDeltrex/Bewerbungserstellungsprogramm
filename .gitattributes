@@ -1,0 +1,4 @@
+# Windows-Startdateien brauchen CRLF-Zeilenenden, sonst springt cmd.exe
+# bei goto/call unzuverlaessig. Gilt auch fuer den ZIP-Download von GitHub.
+*.cmd text eol=crlf
+*.bat text eol=crlf
