@@ -2,7 +2,7 @@
 setlocal
 title Bewerbungserstellungsprogramm
 
-rem Startet den Bewerbungserstellungsprogramm per Doppelklick.
+rem Startet das Bewerbungserstellungsprogramm per Doppelklick.
 rem
 rem Dieses Fenster IST der Server: es bleibt offen, solange die Anwendung
 rem laeuft. Zum Beenden das Fenster schliessen oder Strg+C druecken.
