@@ -1,8 +1,4 @@
-// Erzeugt die Seitenbilder für die Landing Page (site/bilder/) aus den Entwürfen
-// in design/. Die Fotoplätze sind in den Entwürfen leer; für die Landing Page
-// wird dort eine neutrale Silhouette eingesetzt, damit die Seiten nicht kahl
-// wirken. Es wird kein echtes Foto verwendet.
-//
+// Erzeugt die Website-Vorschau aus den Entwürfen mit dem fiktiven Beispielprofil.
 // Nutzung: node tools/site-bilder.mjs
 
 import { chromium } from "playwright";
@@ -15,18 +11,6 @@ const outDir = path.join(root, "site", "bilder");
 await mkdir(outDir, { recursive: true });
 
 const A4 = { width: 794, height: 1123 };
-
-const silhouette = `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#dfe5ec"/><stop offset="1" stop-color="#c3ccd6"/>
-    </linearGradient>
-  </defs>
-  <rect width="300" height="400" fill="url(#g)"/>
-  <circle cx="150" cy="150" r="62" fill="#8d9aa8"/>
-  <path d="M30 400 C 40 290, 95 245, 150 245 C 205 245, 260 290, 270 400 Z" fill="#8d9aa8"/>
-</svg>`;
 
 const seiten = [
   { datei: "cover.html", name: "deckblatt", foto: ".cover-foto" },
@@ -43,13 +27,7 @@ for (const s of seiten) {
   });
   await page.emulateMedia({ media: "print" });
   if (s.foto) {
-    await page.evaluate(
-      ([sel, svg]) => {
-        const el = document.querySelector(sel);
-        if (el) el.innerHTML = svg;
-      },
-      [s.foto, silhouette],
-    );
+    await page.locator(s.foto + " img").evaluate((bild) => bild.decode());
   }
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
