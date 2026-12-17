@@ -4,7 +4,7 @@
 // `?abschnitte=lebenslauf` zeigt (und exportiert) nur einzelne Teile.
 
 import { speicher } from "@/data/speicher";
-import { Mappe, ALLE_ABSCHNITTE, type Abschnitt } from "@/components/Mappe";
+import { Mappe, mappenTeile, ALLE_ABSCHNITTE, type Abschnitt } from "@/components/Mappe";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export default async function MappenSeite({
 
   const abschnitte = gewuenscht
     ? (gewuenscht.split(",").filter((a) => ALLE_ABSCHNITTE.includes(a as Abschnitt)) as Abschnitt[])
-    : ALLE_ABSCHNITTE;
+    : mappenTeile(bewerbung);
 
   return (
     <>
@@ -34,11 +34,11 @@ export default async function MappenSeite({
         <p>
           Vorschau der Mappe. Diese Zeile wird nicht gedruckt.{" "}
           <a href={`/bewerbung/${bewerbung.id}`}>Bearbeiten</a> ·{" "}
-          <a href={`/api/export/${bewerbung.id}?abschnitte=${abschnitte.join(",")}`}>
-            {abschnitte.length === 4 ? "Mappe" : "Auswahl"} als PDF
+          <a href={`/api/export/${bewerbung.id}${gewuenscht ? "?abschnitte=" + abschnitte.join(",") : ""}`}>
+            {gewuenscht ? "Auswahl" : "Mappe"} als PDF
           </a>{" "}
           ·{" "}
-          {(["deckblatt", "anschreiben", "lebenslauf", "abschluss"] as const).map(
+          {abschnitte.map(
             (teil) => (
               <span key={teil}>
                 <a href={`/api/export/${bewerbung.id}?abschnitte=${teil}`}>{teil}</a>{" "}

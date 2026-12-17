@@ -92,10 +92,15 @@ export async function abschnittAnlegen(formular: FormData): Promise<void> {
   const artWert = t(formular, "art");
   const art: Abschnittsart =
     ABSCHNITTSARTEN.find((a) => a.id === artWert)?.id ?? "eintraege";
-  const titel = t(formular, "titel") || "Neuer Abschnitt";
+  const optional = artWert === "projekte";
+  const titel = t(formular, "titel") || (optional ? "Eigenprojekte" : "Neuer Abschnitt");
 
   await aendern((p) => {
     const neu = leererAbschnitt(art, titel);
+    if (optional) {
+      neu.optional = true;
+      neu.band = false;
+    }
     // Ein neuer Abschnitt mit Einträgen bekommt gleich einen leeren Eintrag,
     // eine Liste eine leere Zeile — sonst sieht man nicht, wo man anfängt.
     if (art === "eintraege") neu.eintraege.push(leererEintrag());

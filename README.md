@@ -11,11 +11,27 @@ Alle Daten bleiben auf dem eigenen Rechner.
 Das Programm läuft derzeit als lokale Web-Anwendung. Eine eigenständige Desktop-App mit
 Installationsprogramm für Windows, macOS und Linux ist in Arbeit.
 
-## Starten (vorläufig)
+## Bewerbung zusammenstellen
 
-Voraussetzung: [Node.js](https://nodejs.org) ab Version 22.
+Im Profil unter „Lebenslauf“ einen Abschnitt der Form „Projekte zur Auswahl“
+anlegen. Beschreiben Sie die Aufgabe, Ihren eigenen Beitrag und das Ergebnis.
+Im Reiter „Lebenslauf“ der jeweiligen Bewerbung wählen Sie einzelne Projekte.
+Neue Projekte erscheinen erst nach Auswahl. Der Wortlaut bleibt zentral im Profil.
+
+Unter „Mappe & Layout“ legen Sie die Seiten, sichtbare Bilder, Geburtsangaben,
+Links und Abstände fest. „Mappe als PDF“ exportiert die gewählte Kombination.
+Prüfen Sie auch selbst verfasste Texte und eigene Fußzeilen auf persönliche Angaben.
+Für eine andere Firma übernimmt „Gestaltung übernehmen“ Farben, Schrift, eigene
+Fotos, Unterschrift und die reguläre Lebenslaufauswahl. „Kopieren“ dupliziert
+dagegen auch Brief, Stelleninformationen, Projektauswahl und Logo.
+
+## Voraussetzungen
+
+[Node.js](https://nodejs.org) 24 empfohlen. Die PDF-Prüfung benötigt Python 3
+als Befehl `python` mit PyMuPDF. Im Projektordner ausführen:
 
 ```
+python -m pip install PyMuPDF
 npm ci
 npx playwright install chromium
 npm run dev
@@ -35,9 +51,20 @@ sich wählen, welche Abschnitte und Einträge erscheinen.
 Bewerbungen (`data/bewerbungen.sqlite`) sind von Git ausgenommen und verlassen den
 Rechner nicht.
 
+## Aktualisierung
+
+Vor dem ersten Start die Anwendung beenden und den lokalen Ordner `data/`
+sichern. Die Anwendung ergänzt beim Start die SQLite-Datenbank um die
+Layoutauswahl (Version 10). Vorhandene Bewerbungen starten mit allen Seiten.
+Bei der Installation in einen neuen Ordner die eigenen Daten mit übernehmen.
+
 ## Prüfwerkzeuge
 
 ```
+# Nur in einer frischen Testkopie ohne persönliche Daten
+npm run build
+node tools/test-mappe.mjs
+
 npm run entwuerfe                                # Entwürfe rendern und Seitenfüllung prüfen
 node tools/verify-text.mjs design/out/cv-a.pdf   # Textebene eines PDFs prüfen
 ```

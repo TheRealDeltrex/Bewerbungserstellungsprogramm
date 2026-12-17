@@ -171,3 +171,16 @@
 /* Der Name auf dem Deckblatt, wahlweise fett. In der Referenzmappe steht er
    normal; wer ihn hervorheben will, schaltet es pro Bewerbung ein. */
 .cover-name.fett { font-weight: 700; }
+
+/* Ohne Bild bleiben Titel und Name als zusammengehörige Gruppe zentriert. */
+.cover.ohne-foto {
+  grid-template-rows: auto auto;
+  align-content: center;
+  padding: 0 12mm;
+}
+.cover.ohne-foto .cover-titel { padding-top: 0; }
+.cover.ohne-foto .cover-name {
+  border-top: .5mm solid var(--accent);
+  margin: 10mm auto 0;
+  padding: 8mm 8mm 0;
+}

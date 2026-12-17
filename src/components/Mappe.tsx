@@ -26,15 +26,37 @@ export const ABSCHNITT_TITEL: Record<Abschnitt, string> = {
   abschluss: "Abschlussseite",
 };
 
+export function mappenTeile(b: Bewerbung): Abschnitt[] {
+  return ALLE_ABSCHNITTE.filter((id) =>
+    id === "anschreiben" || id === "lebenslauf" || !b.layout.ohne?.includes(id),
+  );
+}
+
 export function Mappe({
-  profil,
-  bewerbung,
-  abschnitte = ALLE_ABSCHNITTE,
+  profil: original,
+  bewerbung: entwurf,
+  abschnitte = mappenTeile(entwurf),
 }: {
   profil: Profil;
   bewerbung: Bewerbung;
   abschnitte?: Abschnitt[];
 }) {
+  const ohne = new Set(entwurf.layout.ohne);
+  // Nur die Anzeige ändern. Bilder und Profildaten bleiben erhalten.
+  const bewerbung = {
+    ...entwurf,
+    logo: ohne.has("logo") ? undefined : entwurf.logo,
+    fotoDeckblatt: ohne.has("fotoDeckblatt") ? undefined : entwurf.fotoDeckblatt,
+    fotoAbschluss: ohne.has("fotoAbschluss") ? undefined : entwurf.fotoAbschluss,
+  };
+  const profil = {
+    ...original,
+    person: {
+      ...original.person,
+      ...(ohne.has("geburt") ? { geburtsdatum: "", geburtsort: "" } : {}),
+      ...(ohne.has("links") ? { verweise: [] } : {}),
+    },
+  };
   return (
     // Überschriftenfarbe und Textschrift stehen als CSS-Variablen am
     // Wurzelelement: pro Bewerbung austauschbar, ohne dass eine Regel angefasst

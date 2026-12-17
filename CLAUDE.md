@@ -66,7 +66,7 @@ Diese überstimmen jede andere Designentscheidung:
 
 ## Die vier Seiten
 
-Dazu ein fünfter Reiter im Editor, **„Infos zur Stellenanzeige"** — die Ablage zur
+Zusätzlich gibt es „Mappe & Layout“ für Seitenauswahl, Bildsichtbarkeit, persönliche Angaben und Abstände. Dazu kommt der Reiter **„Infos zur Stellenanzeige"** — die Ablage zur
 ausgeschriebenen Stelle (Quelle, Kennung, Adresse, Arbeitsort, Arbeitszeit, Vergütung,
 Frist, Kontakt aus der Anzeige, Anzeigentext, Notizen). Vollständig freiwillig und
 **in keinem Dokument**: keines dieser Felder erreicht das PDF. Er steht hinter der
@@ -89,6 +89,12 @@ Angaben aus `profil.person`). Bearbeitet wird unter `/profil`. Ältere Profile
 (`schemaVersion` 1) wandelt `src/domain/profilUmwandlung.ts` beim ersten Lesen um und
 legt die alte Datei als `profil.fassung-1.json` daneben.
 
+Die Form „Projekte zur Auswahl“ nutzt Einträge mit `optional: true` am Abschnitt.
+Neue Projekte werden nur nach expliziter Wahl in `layout.auswahl` angezeigt.
+Eine vollständige Kopie behält die Auswahl. „Gestaltung übernehmen“ beginnt
+ohne Projekte und stellenspezifische Daten. Beide Wege verwenden eigene
+Kennungen. Die Profilvorschau zeigt alle Einträge.
+
 Lebenslauf-Inhalte sind kuratierte Wortlaute. Sie werden von Hand gepflegt und gelten
 dann für alle Bewerbungen; es gibt keine automatische Umformulierung und keine Fassung
 je Bewerbung — der Lebenslauf ist ein Tatsachendokument, an dem man im Gespräch
@@ -98,9 +104,9 @@ festgenagelt wird, und er geht bei denselben Personaldienstleistern mehrfach ein
 
 - **Keine Bildbibliothek, kein Auswahlkatalog.** Jeder Bildplatz zeigt das
   zuletzt dort verwendete Bild; ersetzt wird durch Hochladen von der Festplatte
-- Eine neue Bewerbung erbt die zuletzt verwendeten Bilder samt Ausschnitt
+- Eine neue Bewerbung erbt Fotos und Unterschrift aus demselben Profil. Nur eine vollständige Kopie erbt das Firmenlogo.
 - Die Logos im Werdegang gehören zur Station und damit zum Profil, nicht zur
-  einzelnen Bewerbung — dieselbe Station trägt in jeder Mappe dasselbe Logo
+  einzelnen Bewerbung — die Sichtbarkeit der Logos lässt sich für jede Mappe ändern
 - Hochgeladene Dateien werden nach `data/images` kopiert — ein Pfad auf die
   Festplatte zeigt eines Tages ins Leere, das Bild in einer verschickten Mappe nicht
 - Zuschnitt im Tool (Deckblatt hochformatig, Abschlussseite rund), als Daten

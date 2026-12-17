@@ -40,14 +40,19 @@ type Posten =
 const PUFFER_MM = 3;
 
 export function Blattsatz({
+  messStil,
+  abstand,
   kopf,
   abschnitte,
   fusszeile,
 }: {
+  abstand: string;
   kopf: React.ReactNode;
   abschnitte: Abschnitt[];
   fusszeile: string;
+  messStil: React.CSSProperties;
 }) {
+  const [geladen, setGeladen] = useState(false);
   const messblatt = useRef<HTMLDivElement>(null);
   const [montiert, setMontiert] = useState(false);
   const [blaetter, setBlaetter] = useState<Posten[][] | null>(null);
@@ -55,6 +60,17 @@ export function Blattsatz({
   useEffect(() => setMontiert(true), []);
 
   useLayoutEffect(() => {
+    if (!montiert) return;
+    // Das Portal erbt die Schrift der Mappe nicht. Das Layout zuerst anstoßen,
+    // damit document.fonts.ready auch die gerade ausgewählte Schrift abwartet.
+    messblatt.current?.getBoundingClientRect();
+    let aktiv = true;
+    document.fonts.ready.then(() => { if (aktiv) setGeladen(true); });
+    return () => { aktiv = false; };
+  }, [montiert]);
+
+  useLayoutEffect(() => {
+    if (!geladen) return;
     const blatt = messblatt.current;
     if (!montiert || !blatt || blaetter) return;
 
@@ -117,7 +133,7 @@ export function Blattsatz({
     if (laufend.length > 0) verteilung.push(laufend);
 
     setBlaetter(verteilung);
-  }, [montiert, blaetter, abschnitte]);
+  }, [geladen, montiert, blaetter, abschnitte]);
 
   // Export und Prüfwerkzeuge warten auf diese Marke, bevor sie messen oder
   // drucken — sonst arbeiten sie am ungesetzten Stand.
@@ -131,11 +147,12 @@ export function Blattsatz({
   return (
     <>
       {montiert && !blaetter ? (
-        <Messblatt ref={messblatt} kopf={kopf} abschnitte={abschnitte} fusszeile={fusszeile} />
+        <Messblatt messStil={messStil} abstand={abstand} ref={messblatt} kopf={kopf} abschnitte={abschnitte} fusszeile={fusszeile} />
       ) : null}
       {(blaetter ?? []).map((posten, i) => (
         <Blatt
           key={i}
+          abstand={abstand}
           posten={posten}
           kopf={kopf}
           abschnitte={abschnitte}
@@ -166,11 +183,13 @@ function schluessel(p: Posten): string {
  *  damit die Abstände dieselben sind wie im Entwurf. */
 function Blatt({
   posten,
+  abstand,
   kopf,
   abschnitte,
   fusszeile,
 }: {
   posten: Posten[];
+  abstand: string;
   kopf: React.ReactNode;
   abschnitte: Abschnitt[];
   fusszeile: string;
@@ -192,7 +211,7 @@ function Blatt({
   }
 
   return (
-    <div className="sheet lebenslauf">
+    <div className="sheet lebenslauf" data-abstand={abstand}>
       {hatKopf ? kopf : null}
       {gruppen.map((gruppe, i) => (
         <section className="section" key={i}>
@@ -219,19 +238,23 @@ function Knoten({ children }: { children: React.ReactNode }) {
  *  die Vorschau im Editor steht in einem Kasten mit `zoom`, und darin
  *  gemessene Höhen wären verkleinert. */
 function Messblatt({
+  messStil,
   ref,
+  abstand,
   kopf,
   abschnitte,
   fusszeile,
 }: {
   ref: React.Ref<HTMLDivElement>;
+  messStil: React.CSSProperties;
+  abstand: string;
   kopf: React.ReactNode;
   abschnitte: Abschnitt[];
   fusszeile: string;
 }) {
   return createPortal(
-    <div aria-hidden style={{ position: "fixed", left: "-20000px", top: 0, width: "210mm" }}>
-      <div className="sheet lebenslauf" ref={ref}>
+    <div aria-hidden style={{ ...messStil, position: "fixed", left: "-20000px", top: 0, width: "210mm" }}>
+      <div className="sheet lebenslauf" data-abstand={abstand} ref={ref}>
         <div data-mess="kopf">{kopf}</div>
         {abschnitte.map((abschnitt, i) => (
           <section className="section" key={i}>

@@ -73,6 +73,8 @@ export type LebenslaufAbschnitt = {
   art: Abschnittsart;
   /** Nur bei `eintraege`: Firma/Ort in einem farbigen Band hervorheben. */
   band: boolean;
+  /** Neue Einträge in diesem Abschnitt erst nach Auswahl zeigen. */
+  optional?: boolean;
   eintraege: Eintrag[];
   zeilen: Zeile[];
 };

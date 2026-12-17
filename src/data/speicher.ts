@@ -28,7 +28,7 @@ export interface Speicher {
   bewerbungen(): Promise<Kurzfassung[]>;
   anlegen(profileId: string): Promise<string>;
   /** Kopie einer bestehenden Bewerbung, zum Anpassen statt Neuanfangen. */
-  duplizieren(id: string): Promise<string>;
+  duplizieren(id: string, nurGestaltung?: boolean): Promise<string>;
   sichern(bewerbung: Bewerbung): Promise<void>;
   loeschen(id: string): Promise<void>;
   bildAufnehmen(name: string, inhalt: Uint8Array): Promise<string>;
@@ -75,6 +75,7 @@ type Zeile = {
   abschluss_titel: string | null;
   abschluss_absaetze: string | null;
   ausgeblendet: string;
+  layout: string;
   stellenanzeige_text: string | null;
   stellenanzeige_quelle: string | null;
   stellenanzeige_url: string | null;
@@ -219,6 +220,7 @@ class SqliteSpeicher implements Speicher {
         zeile.abschluss_absaetze === null
           ? undefined
           : (JSON.parse(zeile.abschluss_absaetze) as string[]),
+      layout: JSON.parse(zeile.layout),
       ausgeblendet: JSON.parse(zeile.ausgeblendet) as string[],
       stellenanzeige: leseStellenanzeige(zeile),
     };
@@ -230,19 +232,17 @@ class SqliteSpeicher implements Speicher {
     const jetzt = new Date().toISOString();
     const id = kennung();
 
-    // Es gibt keine Bildbibliothek. Jeder Bildplatz startet mit dem, was zuletzt
-    // dort stand — meist bleiben Foto und Unterschrift über viele Bewerbungen
-    // gleich, das Firmenlogo nicht. Wer etwas anderes will, lädt es hoch.
+    // Nur persönliche Bilder desselben Profils übernehmen. Das Firmenlogo
+    // gehört zur konkreten Bewerbung und bleibt nur beim Kopieren erhalten.
     const zuletzt = db()
       .prepare(
-        `SELECT logo, foto_deckblatt, foto_abschluss, unterschrift,
+        `SELECT foto_deckblatt, foto_abschluss, unterschrift,
                 zuschnitt_deckblatt, zuschnitt_abschluss
-           FROM bewerbung ORDER BY geaendert_am DESC LIMIT 1`,
+           FROM bewerbung WHERE profile_id = ? ORDER BY geaendert_am DESC LIMIT 1`,
       )
-      .get() as
+      .get(profileId) as
       | Pick<
           Zeile,
-          | "logo"
           | "foto_deckblatt"
           | "foto_abschluss"
           | "unterschrift"
@@ -253,7 +253,6 @@ class SqliteSpeicher implements Speicher {
 
     const entwurf: Bewerbung = {
       ...vorgabeBewerbung(profil, id, heute()),
-      logo: zuletzt?.logo ?? undefined,
       fotoDeckblatt: zuletzt?.foto_deckblatt ?? undefined,
       fotoAbschluss: zuletzt?.foto_abschluss ?? undefined,
       unterschrift: zuletzt?.unterschrift ?? undefined,
@@ -280,10 +279,35 @@ class SqliteSpeicher implements Speicher {
    *     Werkzeug zulassen kann. Der Zusatz verschwindet, sobald der Name
    *     überschrieben wird.
    */
-  async duplizieren(id: string): Promise<string> {
+  async duplizieren(id: string, nurGestaltung?: boolean): Promise<string> {
     const vorlage = await this.bewerbung(id);
     const jetzt = new Date().toISOString();
     const neu = kennung();
+
+    if (nurGestaltung) {
+      // Nur persönliche Bilder und Gestaltung. Keine Daten der früheren Stelle.
+      const profil = await this.profil(vorlage.profileId);
+      this.einfuegen({
+        ...vorgabeBewerbung(profil, neu, heute()),
+        name: vorlage.name,
+        nameFett: vorlage.nameFett,
+        fotoDeckblatt: vorlage.fotoDeckblatt,
+        fotoAbschluss: vorlage.fotoAbschluss,
+        zuschnittDeckblatt: vorlage.zuschnittDeckblatt,
+        zuschnittAbschluss: vorlage.zuschnittAbschluss,
+        unterschrift: vorlage.unterschrift,
+        schrift: vorlage.schrift,
+        signaturSchrift: vorlage.signaturSchrift,
+        akzentfarbe: vorlage.akzentfarbe,
+        kopfzeilenfarbe: vorlage.kopfzeilenfarbe,
+        fusszeilenfarbe: vorlage.fusszeilenfarbe,
+        abschlussSeitenfarbe: vorlage.abschlussSeitenfarbe,
+        abschlussSchriftfarbe: vorlage.abschlussSchriftfarbe,
+        layout: { ...vorlage.layout, auswahl: [] },
+        ausgeblendet: vorlage.ausgeblendet,
+      }, jetzt);
+      return neu;
+    }
 
     this.einfuegen(
       {
@@ -310,7 +334,7 @@ class SqliteSpeicher implements Speicher {
            abschluss_seitenfarbe, abschluss_schriftfarbe,
            anschreiben, anschreiben_betreff, anschreiben_gruss,
            abschluss_titel, abschluss_absaetze,
-           stationen, ausbildung, ausgeblendet,
+           stationen, ausbildung, ausgeblendet, layout,
            stellenanzeige_text, stellenanzeige_quelle, stellenanzeige_url,
            stellenanzeige_referenz, stellenanzeige_arbeitsort, stellenanzeige_frist,
            stellenanzeige_verguetung, stellenanzeige_arbeitszeit,
@@ -318,7 +342,7 @@ class SqliteSpeicher implements Speicher {
            stellenanzeige_notizen,
            zuschnitt_deckblatt, zuschnitt_abschluss,
            erstellt_am, geaendert_am
-         ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,
+         ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,
                    ?,?,?,?,?,?,?,?,?,?,?,?)`,
       )
       .run(
@@ -354,6 +378,7 @@ class SqliteSpeicher implements Speicher {
         "[]",
         "[]",
         JSON.stringify(b.ausgeblendet),
+        JSON.stringify(b.layout),
         ...anzeigenWerte(b),
         JSON.stringify(zuschnitt(b.zuschnittDeckblatt)),
         JSON.stringify(zuschnitt(b.zuschnittAbschluss)),
@@ -373,7 +398,7 @@ class SqliteSpeicher implements Speicher {
            fusszeilen_farbe = ?, abschluss_seitenfarbe = ?, abschluss_schriftfarbe = ?,
            anschreiben = ?, anschreiben_betreff = ?, anschreiben_gruss = ?,
            abschluss_titel = ?,
-           abschluss_absaetze = ?, ausgeblendet = ?,
+           abschluss_absaetze = ?, ausgeblendet = ?, layout = ?,
            stellenanzeige_text = ?, stellenanzeige_quelle = ?, stellenanzeige_url = ?,
            stellenanzeige_referenz = ?, stellenanzeige_arbeitsort = ?,
            stellenanzeige_frist = ?, stellenanzeige_verguetung = ?,
@@ -413,6 +438,7 @@ class SqliteSpeicher implements Speicher {
           ? null
           : JSON.stringify(b.abschlussAbsaetze),
         JSON.stringify(b.ausgeblendet),
+        JSON.stringify(b.layout),
         ...anzeigenWerte(b),
         JSON.stringify(zuschnitt(b.zuschnittDeckblatt)),
         JSON.stringify(zuschnitt(b.zuschnittAbschluss)),

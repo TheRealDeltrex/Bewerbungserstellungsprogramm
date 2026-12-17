@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bewerbungserstellungsprogramm – Bewerbungsmappen als lesbares PDF</title>
-<meta name="description" content="Kostenloses Programm für Windows, macOS und Linux: Deckblatt, Anschreiben, Lebenslauf und Abschlussseite als PDF, das Bewerbermanagement-Systeme sauber auslesen. Ihre Daten bleiben auf Ihrem Rechner.">
+<meta name="description" content="Ein Profil, mehrere Bewerbungen. Wählen Sie passende Projekte und Seiten aus und exportieren Sie Ihre Mappe lokal als durchsuchbare PDF.">
 <meta property="og:title" content="Bewerbungserstellungsprogramm">
-<meta property="og:description" content="Bewerbungsmappen als PDF, das jedes Bewerbermanagement-System lesen kann. Kostenlos, ohne Konto, Ihre Daten bleiben bei Ihnen.">
-<meta property="og:image" content="bilder/lebenslauf.jpg">
-<meta name="theme-color" content="#3c3c3b">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:description" content="Eine Beispielmappe zum Durchblättern und ein Einblick in Version 1.1.0.">
+<meta property="og:image" content="bilder/logo.png">
+<meta name="theme-color" content="#10263e">
+<link rel="icon" href="bilder/logo.png" type="image/png">
 <link rel="preload" href="schrift/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -20,7 +20,6 @@
 <header class="kopf">
   <div class="rahmen kopf-innen">
     <a class="marke" href="#">
-      <img src="favicon.svg" alt="" width="28" height="28">
       <span>Bewerbungs&shy;erstellungs&shy;programm</span>
     </a>
     <nav aria-label="Hauptnavigation">
@@ -28,7 +27,7 @@
         <li><a href="#mappe">Die Mappe</a></li>
         <li><a href="#lesbar">Lesbarkeit</a></li>
         <li><a href="#fragen">Fragen</a></li>
-        <li><a class="nav-download" href="#download">Herunterladen</a></li>
+        <li><a class="nav-download" href="#version">Version 1.1.0</a></li>
       </ul>
     </nav>
   </div>
@@ -39,33 +38,23 @@
   <section class="held">
     <div class="rahmen held-raster">
       <div class="held-text">
-        <h1>Bewerbungsmappen, die Mensch und Maschine lesen können.</h1>
-        <p class="einleitung">Deckblatt, Anschreiben, Lebenslauf und Abschlussseite in einem
-          sauberen PDF. Sie tragen Ihre Angaben einmal ein und stellen daraus für jede Stelle
-          in wenigen Minuten eine neue Mappe zusammen.</p>
+        <p class="kicker">Lokale Anwendung &nbsp; / &nbsp; Version 1.1.0</p>
+        <h1>Ihre Bewerbung in einer PDF.</h1>
+        <p class="einleitung">Pflegen Sie Ihren Lebenslauf einmal. Wählen Sie für jede Stelle die passenden Projekte aus und stellen Sie Ihre Mappe mit einem persönlichen Anschreiben zusammen.</p>
         <div class="knoepfe">
-          <a class="knopf knopf-voll" href="#download">Kostenlos herunterladen</a>
-          <a class="knopf knopf-rand" href="#mappe">Beispielmappe ansehen</a>
+          <a class="knopf knopf-voll" href="#mappe">Beispielmappe ansehen <span aria-hidden="true">↓</span></a>
+          <a class="knopf knopf-rand" href="#version">Was ist neu?</a>
         </div>
-        <p class="kleingedrucktes">Für Windows, macOS und Linux. Ohne Konto, ohne Abo, ohne Internet.</p>
+        <p class="kleingedrucktes">Lokal gespeichert · Ohne Konto · Durchsuchbare PDF</p>
       </div>
-
-      <div class="stapel" aria-label="Beispielmappe von Alex Beispiel, vier Seiten">
-        <img class="blatt blatt-4" src="bilder/abschluss.jpg" alt="" width="992" height="1404">
-        <img class="blatt blatt-3" src="bilder/lebenslauf.jpg" alt="" width="992" height="1404">
-        <img class="blatt blatt-2" src="bilder/anschreiben.jpg" alt="" width="992" height="1404">
-        <img class="blatt blatt-1" src="bilder/deckblatt.jpg" alt="Deckblatt der Beispielmappe: „Ihr neuer Projektkoordinator“, Alex Beispiel" width="992" height="1404">
-      </div>
+      <img class="emblem" src="bilder/logo.png" alt="Bewerbungserstellungsprogramm" width="1253" height="1254" fetchpriority="high">
     </div>
   </section>
 
   <section id="mappe" class="abschnitt">
     <div class="rahmen">
-      <h2>Vier Seiten, eine Mappe</h2>
-      <p class="abschnitt-text">So sieht eine fertige Mappe aus. Alex Beispiel ist erfunden;
-        im Programm stehen an diesen Stellen Ihre eigenen Angaben, Ihr Foto und das Logo der
-        Firma, bei der Sie sich bewerben.</p>
-
+      <h2>Eine Mappe, vier Bausteine</h2>
+      <p class="abschnitt-text">Öffnen Sie eine Seite für die Großansicht. Die Angaben zu Alex Beispiel sind frei erfunden. Deckblatt und Abschlussseite sind optional.</p>
       <ol class="seiten">
         <li>
           <a href="bilder/deckblatt.jpg"><img src="bilder/deckblatt.jpg" alt="Deckblatt" width="992" height="1404" loading="lazy"></a>
@@ -95,14 +84,9 @@
   <section id="lesbar" class="abschnitt abschnitt-hell">
     <div class="rahmen lesbar-raster">
       <div>
-        <h2>Lesbar für Bewerbermanagement-Systeme</h2>
-        <p>Viele Firmen lassen Bewerbungen zuerst von einem Programm lesen, bevor ein Mensch sie
-          sieht. Diese Systeme ziehen den Text aus dem PDF und sortieren danach. Steht Ihr
-          Lebenslauf nur als Bild im PDF oder gerät die Reihenfolge durcheinander, findet das
-          System Ihre Erfahrung nicht.</p>
-        <p>Das Bewerbungserstellungsprogramm schreibt echten Text in die richtige Reihenfolge
-          und bettet die Schriften ein. Rechts sehen Sie, was ein Programm aus der
-          Beispielmappe herausliest: genau das, was auf der Seite steht.</p>
+        <h2>Was Bewerbungsportale lesen können</h2>
+        <p>Der Export bettet Schriften ein und erhält den Text als Text. Sie können ihn markieren, kopieren und durchsuchen. Das erleichtert auch die automatische Verarbeitung in Bewerbungsportalen.</p>
+        <p>Vor der Ausgabe prüft die Anwendung, ob der Inhalt auf die Seiten passt. Anschließend liest sie die PDF erneut ein und prüft unter anderem auf fehlenden Text und fehlerhafte Zeichen.</p>
       </div>
 
       <figure class="auszug">
@@ -127,71 +111,18 @@ Erstellung von Terminplänen und Statusberichten</pre>
     </div>
   </section>
 
-  <section class="abschnitt">
+  <section id="version" class="abschnitt">
     <div class="rahmen">
-      <h2>Worauf Sie sich verlassen können</h2>
-      <dl class="zusagen">
-        <div>
-          <dt>Ihre Daten bleiben bei Ihnen</dt>
-          <dd>Das Programm läuft auf Ihrem Rechner. Lebenslauf, Fotos und Bewerbungen werden
-            nirgendwohin hochgeladen. Es gibt kein Konto und keine Anmeldung.</dd>
-        </div>
-        <div>
-          <dt>Kein Kopierschutz im PDF</dt>
-          <dd>Ihre Mappe lässt sich öffnen, durchsuchen, kopieren und ausdrucken, von Ihnen und
-            von jeder Firma. Einen Schutz, der das verhindert, baut das Programm nie ein.</dd>
-        </div>
-        <div>
-          <dt>Kostenlos und offen</dt>
-          <dd>Freie Software unter der GPL-3.0. Jeder darf das Programm nutzen, weitergeben und
-            den Quelltext einsehen. Es gibt keine Bezahlversion und keine Werbung.</dd>
-        </div>
-        <div>
-          <dt>Jede Bewerbung bleibt gespeichert</dt>
-          <dd>Sie können eine Mappe jederzeit wieder öffnen, anpassen und neu speichern. Für die
-            nächste Stelle kopieren Sie einfach die letzte.</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="abschnitt abschnitt-hell">
-    <div class="rahmen">
-      <h2>So entsteht Ihre Mappe</h2>
+      <h2>Neu in Version 1.1.0</h2>
       <ol class="schritte">
-        <li>
-          <h3>Profil ausfüllen</h3>
-          <p>Name, Kontakt, Foto und Lebenslauf tragen Sie einmal ein. Das Programm merkt sich
-            alles.</p>
-        </li>
-        <li>
-          <h3>Bewerbung anlegen</h3>
-          <p>Firma und Stelle eintragen, Firmenlogo hochladen, Anschreiben anpassen. Die
-            Vorschau zeigt sofort, wie die Seiten aussehen.</p>
-        </li>
-        <li>
-          <h3>PDF speichern</h3>
-          <p>Ein Klick, und die fertige Mappe liegt als PDF auf Ihrem Rechner, bereit für die
-            E-Mail oder das Bewerbungsportal.</p>
-        </li>
+        <li><h3>Projekte gezielt auswählen</h3>
+          <p>Sie entscheiden für jede Stelle, welche Projekte im Lebenslauf erscheinen. Neue Projekte bleiben bis zur Auswahl ausgeblendet.</p></li>
+        <li><h3>Gestaltung übernehmen</h3>
+          <p>Nutzen Sie Farben, Schriften und eigene Fotos für die nächste Bewerbung. Das alte Firmenlogo und die Angaben zur bisherigen Stelle bleiben draußen.</p></li>
+        <li><h3>Platz auf der Seite steuern</h3>
+          <p>Wählen Sie kompakte, normale oder großzügige Abstände. Sie entscheiden, ob Fotos, Logos, Geburtsangaben und Profilverweise erscheinen.</p></li>
       </ol>
-    </div>
-  </section>
-
-  <section id="download" class="download">
-    <div class="rahmen">
-      <h2>Herunterladen</h2>
-      <p class="hinweis" role="note">Die erste Version mit Installationsprogramm ist gerade in
-        Arbeit. Sobald sie fertig ist, finden Sie sie hier.</p>
-      <ul class="systeme">
-        <li><a class="knopf knopf-hell" href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases/latest">Für Windows</a></li>
-        <li><a class="knopf knopf-hell" href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases/latest">Für macOS</a></li>
-        <li><a class="knopf knopf-hell" href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases/latest">Für Linux</a></li>
-      </ul>
-      <p class="download-fuss">Alle Versionen und Änderungen stehen auf der
-        <a href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/releases">Versionsseite</a>.
-        Wer sich mit Node.js auskennt, kann das Programm schon jetzt
-        <a href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm#readme">aus dem Quelltext starten</a>.</p>
+      <p class="status">Die Anwendung befindet sich in privater Entwicklung. Aktuell gibt es keinen öffentlichen Download.</p>
     </div>
   </section>
 
@@ -200,26 +131,12 @@ Erstellung von Terminplänen und Statusberichten</pre>
       <h2>Häufige Fragen</h2>
 
       <details>
-        <summary>Kostet das Programm etwas?</summary>
-        <p>Nein. Das Programm ist freie Software und bleibt kostenlos. Es gibt keine
-          Bezahlversion, kein Abo und keine Werbung.</p>
+        <summary>Wo bleiben meine Daten?</summary>
+        <p>Die Anwendung speichert Profil, Bilder und Bewerbungen lokal auf Ihrem Rechner. Diese Projektseite zeigt ausschließlich fiktive Beispiele und nimmt keine Bewerbungsdaten entgegen.</p>
       </details>
       <details>
-        <summary>Brauche ich Technikkenntnisse?</summary>
-        <p>Nein. Sie laden das Installationsprogramm herunter, öffnen es und starten das
-          Programm wie jedes andere. Alles Weitere füllen Sie in Formularen aus.</p>
-      </details>
-      <details>
-        <summary>Brauche ich eine Internetverbindung?</summary>
-        <p>Nur zum Herunterladen. Danach arbeitet das Programm vollständig ohne Internet.</p>
-      </details>
-      <details>
-        <summary>Was ist ein Bewerbermanagement-System?</summary>
-        <p>Ein Programm, mit dem Firmen eingehende Bewerbungen verwalten. Oft wird es auch ATS
-          genannt (Applicant Tracking System). Es liest den Text aus Ihrem PDF und sortiert
-          Bewerbungen zum Beispiel nach Stichworten. Damit das klappt, muss der Text im PDF
-          echt und in der richtigen Reihenfolge vorliegen. Genau darauf ist dieses Programm
-          ausgelegt.</p>
+        <summary>Wie lang darf der Lebenslauf sein?</summary>
+        <p>Die Anwendung verteilt Ihre Stationen automatisch auf mehrere A4-Seiten. Zusammengehörige Einträge bleiben möglichst auf einer Seite.</p>
       </details>
       <details>
         <summary>Schreibt das Programm mein Anschreiben?</summary>
@@ -231,23 +148,50 @@ Erstellung von Terminplänen und Statusberichten</pre>
         <p>Das Programm erzeugt die Mappe selbst. Zeugnisse und andere Nachweise hängen Sie
           wie gewohnt an Ihre E-Mail oder laden sie im Bewerbungsportal hoch.</p>
       </details>
-      <details>
-        <summary>Ich habe einen Fehler gefunden. Wohin damit?</summary>
-        <p>Am besten als <a href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/issues">Meldung auf GitHub</a>.
-          Beschreiben Sie kurz, was Sie getan haben und was passiert ist.</p>
-      </details>
     </div>
   </section>
-
 </main>
 
 <footer class="fuss">
   <div class="rahmen fuss-innen">
-    <p>Bewerbungserstellungsprogramm. Freie Software unter der
-      <a href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm/blob/main/LICENSE">GPL-3.0</a>.</p>
-    <p><a href="https://github.com/TheRealDeltrex/Bewerbungserstellungsprogramm">Quelltext auf GitHub</a></p>
+    <p>Bewerbungserstellungsprogramm · Version 1.1.0</p>
+    <a href="#inhalt">Nach oben ↑</a>
   </div>
 </footer>
-
+<dialog id="ansicht" aria-label="Beispielmappe">
+  <div class="steuerung">
+    <button id="vorher" aria-label="Vorherige Seite">←</button>
+    <span aria-live="polite"></span>
+    <button id="weiter" aria-label="Nächste Seite">→</button>
+    <button id="schliessen" aria-label="Schließen">×</button>
+  </div>
+  <img alt="">
+</dialog>
+<script>
+  const links = [...document.querySelectorAll(".seiten a")];
+  const dialog = document.querySelector("#ansicht");
+  let seite = 0;
+  function zeigen(index) {
+    seite = (index + links.length) % links.length;
+    const bild = dialog.querySelector("img");
+    bild.src = links[seite].href;
+    bild.alt = links[seite].querySelector("img").alt;
+    dialog.querySelector("span").textContent = (seite + 1) + " / " + links.length + " · " + bild.alt;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  links.forEach((link, index) => link.addEventListener("click", event => {
+    if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    zeigen(index);
+  }));
+  document.querySelector("#vorher").onclick = () => zeigen(seite - 1);
+  document.querySelector("#weiter").onclick = () => zeigen(seite + 1);
+  document.querySelector("#schliessen").onclick = () => dialog.close();
+  dialog.onkeydown = event => {
+    if (event.key === "ArrowRight") zeigen(seite + 1);
+    if (event.key === "ArrowLeft") zeigen(seite - 1);
+  };
+</script>
 </body>
 </html>

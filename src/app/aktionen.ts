@@ -6,7 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { speicher } from "@/data/speicher";
-import { zuschnitt } from "@/domain/bewerbung";
+import { ELEMENTE, optionaleKennungen, zuschnitt } from "@/domain/bewerbung";
 import type { Bewerbung } from "@/domain/bewerbung";
 import { schrift, signaturSchrift } from "@/domain/schriften";
 import type { Sprache } from "@/domain/profile";
@@ -29,7 +29,7 @@ export async function neueBewerbung(): Promise<void> {
 export async function bewerbungKopieren(formular: FormData): Promise<void> {
   const id = String(formular.get("id") ?? "");
   if (!id) return;
-  const kopie = await speicher.duplizieren(id);
+  const kopie = await speicher.duplizieren(id, formular.get("modus") === "gestaltung");
   revalidatePath("/");
   redirect(`/bewerbung/${kopie}`);
 }
@@ -79,6 +79,7 @@ export async function bewerbungSichern(formular: FormData): Promise<void> {
     const name = feld(formular, "ansprechpartner");
     geaendert = {
       ...vorher,
+      layout: { ...vorher.layout, ohneAnredeKomma: formular.has("ohneAnredeKomma") },
       ansprechpartner: name ? { anrede: feld(formular, "anrede"), name } : undefined,
       // Ein Absatz je Leerzeile — so schreibt man einen Brief, und so bleibt der
       // Text uneingeschränkt editierbar.
@@ -95,12 +96,28 @@ export async function bewerbungSichern(formular: FormData): Promise<void> {
     };
   }
 
+  if (bereich === "mappe") {
+    const abstand = feld(formular, "abstand");
+    const elemente = Object.keys(ELEMENTE) as (keyof typeof ELEMENTE)[];
+    geaendert = {
+      ...vorher,
+      layout: {
+        ...vorher.layout,
+        abstand: abstand === "kompakt" || abstand === "luftig" ? abstand : "normal",
+        ohne: elemente.filter((key) => !formular.has(key)),
+      },
+    };
+  }
+
   if (bereich === "lebenslauf") {
     // Das Formular schickt alle angehakten Kennungen und in `alle` jede, die
     // es zeigt. Ausgeblendet ist, was gezeigt, aber nicht angehakt wurde.
     const sichtbar = new Set(formular.getAll("sichtbar").map(String));
+    const profil = await speicher.profil(vorher.profileId);
+    const auswahl = optionaleKennungen(profil).filter((id) => sichtbar.has(id));
     geaendert = {
       ...vorher,
+      layout: { ...vorher.layout, auswahl },
       ausgeblendet: formular
         .getAll("alle")
         .map(String)

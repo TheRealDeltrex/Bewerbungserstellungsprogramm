@@ -72,6 +72,7 @@ function normalisiere(d: Roh): Profil {
         id: s(a.id) || neueKennung("a"),
         titel: s(a.titel),
         art,
+        optional: art === "eintraege" && b(a.optional),
         band: a.band === undefined ? art === "eintraege" : b(a.band),
         eintraege: liste(a.eintraege).map((e) => eintrag(obj(e))),
         zeilen: liste(a.zeilen).map((z) => ({

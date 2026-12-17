@@ -33,3 +33,13 @@
 
    Bleibt der bekannte Preis fester Blätter: Überlauf verschwindet lautlos.
    Dagegen misst der Blattsatz vorher, und tools/verify-fit.mjs prüft nach. */
+
+/* Auch auf das Messblatt anwenden. Dessen Hilfscontainer macht jeden
+   Eintrag zum letzten Kind, selbst wenn weitere Stationen folgen. */
+.lebenslauf[data-abstand="kompakt"] { --station: 3mm; --punkt: .4mm; --zeile: 1mm; }
+.lebenslauf[data-abstand="luftig"] { --station: 7mm; --punkt: 1.3mm; --zeile: 2mm; }
+.lebenslauf .entry:not(:last-child),
+.lebenslauf [data-mess]:not(:last-child) > .entry { margin-bottom: var(--station, 5mm); }
+.lebenslauf .bullets li { margin-bottom: var(--punkt, .8mm); }
+.lebenslauf .kv { row-gap: var(--zeile, 1.5mm); }
+.lebenslauf .kv dd { min-width: 0; overflow-wrap: anywhere; }

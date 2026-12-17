@@ -13,12 +13,13 @@ import { SpeichernKnopf } from "@/components/ui/SpeichernKnopf";
 import { speicher } from "@/data/speicher";
 import { bewerbungSichern, bewerbungLoeschen } from "@/app/aktionen";
 import { vollerName } from "@/domain/profile";
-import { betreff } from "@/domain/bewerbung";
+import { betreff, ELEMENTE, ausgeblendeteKennungen } from "@/domain/bewerbung";
 import { Bildplatz } from "@/app/bewerbung/[id]/Bildplatz";
 import { Farbfeld } from "@/app/bewerbung/[id]/Farbfeld";
 import { SCHRIFTEN, SIGNATUR_SCHRIFTEN, schriftStapel } from "@/domain/schriften";
 import {
   Mappe,
+  mappenTeile,
   ABSCHNITT_TITEL,
   ALLE_ABSCHNITTE,
   type Abschnitt,
@@ -33,10 +34,11 @@ export const dynamic = "force-dynamic";
 // Hinter den vier Dokumentseiten steht ein Reiter, der **keine** Seite ist: die
 // Ablage zur ausgeschriebenen Stelle. Sie wird nie gedruckt, deshalb ist sie
 // kein `Abschnitt` — sonst stünde sie im Export zur Wahl und im Dateinamen.
-type ReiterId = Abschnitt | "stellenanzeige";
+type ReiterId = Abschnitt | "stellenanzeige" | "mappe";
 
 const REITER: { id: ReiterId; titel: string }[] = [
   ...ALLE_ABSCHNITTE.map((id) => ({ id: id as ReiterId, titel: ABSCHNITT_TITEL[id] })),
+  { id: "mappe", titel: "Mappe & Layout" },
   { id: "stellenanzeige", titel: "Infos zur Stellenanzeige" },
 ];
 
@@ -66,7 +68,16 @@ export default async function BewerbungBearbeiten({
   // damit immer das, was auch im Dokument steht.
   const briefVorlage = profil.vorlagen.anschreiben;
   const abschlussVorlage = profil.vorlagen.abschluss;
-  const ausgeblendet = new Set(bewerbung.ausgeblendet);
+  const ausgeblendet = ausgeblendeteKennungen(profil, bewerbung);
+  const ohne = new Set(bewerbung.layout.ohne);
+  const teile = mappenTeile(bewerbung);
+  const brief = [betreff(bewerbung), ...bewerbung.anschreibenAbsaetze].join(" ");
+  const hinweise = [
+    /\(Kopie\)\s*$/i.test(bewerbung.firma) && "Kopie prüfen. Stimmen Firma, Logo und Ansprechperson?",
+    /\[(?:Betrag|Gehalt|Name|Firma|Ort|Datum|Position|Anrede|bitte)[^\]]*\]|\{\{(?!POSITION\}\})\w+\}\}/i.test(brief)
+      && "Im Anschreiben steht noch ein Platzhalter.",
+    !bewerbung.anschreibenAbsaetze.some((s) => s.trim()) && "Der Brieftext fehlt.",
+  ].filter(Boolean);
 
   return (
     <main className="editor">
@@ -81,7 +92,7 @@ export default async function BewerbungBearbeiten({
           <Link href="/profil">Mein Profil</Link>
           <a href={`/mappe/${id}`}>Ganze Mappe ansehen</a>
           <a className="knopf" href={`/api/export/${id}`}>
-            PDF herunterladen
+            Mappe als PDF
           </a>
           {fehlt.length > 0 ? (
             <span className="warnung kopf-warnung">
@@ -91,6 +102,9 @@ export default async function BewerbungBearbeiten({
         </div>
       </header>
 
+      {hinweise.length > 0 && (
+        <div className="warnung" role="status">{hinweise.join(" ")}</div>
+      )}
       <nav className="reiter">
         {REITER.map((r) => (
           <Link
@@ -105,6 +119,40 @@ export default async function BewerbungBearbeiten({
 
       <div className="editor-spalten">
         <section className="einstellungen">
+          {(aktuell === "deckblatt" || aktuell === "abschluss") && !teile.includes(aktuell) && (
+            <p className="hinweis">Diese Seite ist in der Mappe ausgeblendet. Sie können sie unter
+              {" "}<Link href={`/bewerbung/${id}?seite=mappe`}>Mappe &amp; Layout</Link> aktivieren.</p>
+          )}
+          {aktuell === "mappe" && (
+            <form action={bewerbungSichern} className="karte">
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="bereich" value="mappe" />
+              <h2>Ihre Bewerbungsmappe</h2>
+              <p className="hinweis">Anschreiben und Lebenslauf sind immer dabei.
+                Die Auswahl gilt nur für diese Bewerbung. Ausgeblendete Inhalte bleiben gespeichert.</p>
+              {(["Seiten", "Bilder", "Persönliche Angaben"] as const).map((titel, index) => (
+                <fieldset className="auswahl" key={titel}>
+                  <legend>{titel}</legend>
+                  {([["deckblatt", "abschluss"], ["logo", "fotoDeckblatt", "fotoAbschluss", "stationslogos"],
+                    ["geburt", "links"]] as const)[index].map((key) => (
+                    <label className="kasten" key={key}>
+                      <input type="checkbox" name={key} defaultChecked={!ohne.has(key)} />
+                      <span>{ELEMENTE[key]}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+              <p className="hinweis">Eigene Texte und manuell eingetragene Fußzeilen bleiben unverändert.</p>
+              <label>Abstände im Lebenslauf
+                <select name="abstand" defaultValue={bewerbung.layout.abstand ?? "normal"}>
+                  <option value="kompakt">Kompakt</option>
+                  <option value="normal">Standard</option>
+                  <option value="luftig">Großzügig</option>
+                </select>
+              </label>
+              <div className="knopfreihe"><SpeichernKnopf>Auswahl speichern</SpeichernKnopf></div>
+            </form>
+          )}
           {aktuell === "deckblatt" && (
             <>
               <h2>Deckblatt</h2>
@@ -288,6 +336,10 @@ export default async function BewerbungBearbeiten({
                     />
                   </label>
                 </div>
+                <label className="kasten">
+                  <input type="checkbox" name="ohneAnredeKomma" defaultChecked={bewerbung.layout.ohneAnredeKomma} />
+                  <span>Anrede ohne Komma (z. B. Schweiz)</span>
+                </label>
 
                 <h3>Betreff</h3>
                 <p className="hinweis">
@@ -312,6 +364,8 @@ export default async function BewerbungBearbeiten({
                   <code>{"{{POSITION}}"}</code> wird automatisch durch die Stelle
                   ersetzt. <code>{"{{EIGENER_TEXT}}"}</code> markiert, wo Ihr
                   eigener Absatz hingehört — ersetzen Sie es durch Ihren Text.
+                  Achten Sie bei einer Anrede ohne Komma auf den Großbuchstaben
+                  am Anfang des Brieftexts und die passende Grußformel.
                 </p>
                 <textarea
                   name="anschreiben"
@@ -401,6 +455,8 @@ export default async function BewerbungBearbeiten({
                       />
                       <strong>{abschnitt.titel || "Ohne Überschrift"}</strong>
                     </label>
+                    {abschnitt.optional && <p className="hinweis">Wählen Sie passende Projekte einzeln aus.
+                      Ohne Auswahl entfällt der Abschnitt.</p>}
                     {[
                       ...abschnitt.eintraege.map((e) => ({
                         id: e.id,
@@ -709,7 +765,7 @@ export default async function BewerbungBearbeiten({
         {aktuell !== "stellenanzeige" && (
           <aside className="vorschau">
             <div className="vorschau-buehne">
-              <Mappe profil={profil} bewerbung={bewerbung} abschnitte={[aktuell]} />
+              <Mappe profil={profil} bewerbung={bewerbung} abschnitte={aktuell === "mappe" ? teile : [aktuell]} />
             </div>
           </aside>
         )}

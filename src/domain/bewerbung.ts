@@ -112,7 +112,27 @@ export type Stellenanzeige = {
   notizen?: string;
 };
 
+export const ELEMENTE = {
+  deckblatt: "Deckblatt",
+  abschluss: "Abschlussseite",
+  logo: "Logo auf Deckblatt und Anschreiben",
+  fotoDeckblatt: "Foto auf dem Deckblatt",
+  fotoAbschluss: "Foto auf der Abschlussseite",
+  stationslogos: "Logos im Lebenslauf",
+  geburt: "Geburtsdatum und Geburtsort im Lebenslauf",
+  links: "Profil- und Portfolio-Links im Lebenslauf",
+} as const;
+
+export type Layout = {
+  ohneAnredeKomma?: boolean;
+  ohne?: (keyof typeof ELEMENTE)[];
+  abstand?: "kompakt" | "normal" | "luftig";
+  /** Nur ausdrücklich ausgewählte Einträge aus optionalen Abschnitten. */
+  auswahl?: string[];
+};
+
 export type Bewerbung = {
+  layout: Layout;
   id: string;
   profileId: string;
   sprache: Sprache;
@@ -198,7 +218,7 @@ export type Bewerbung = {
   /**
    * Was der Lebenslauf dieser Bewerbung weglässt: Kennungen von Abschnitten,
    * Einträgen und Zeilen aus dem Profil. Ausgeblendet statt ausgewählt, damit
-   * ein neu angelegter Eintrag in allen Bewerbungen sofort erscheint.
+   * neue reguläre Einträge in allen Bewerbungen sofort erscheinen.
    */
   ausgeblendet: string[];
 
@@ -241,9 +261,9 @@ export function initialen(name: string): string {
 /** Anrede aus den Feldern, mit Rückfall auf den neutralen Wortlaut. */
 export function anrede(b: Bewerbung, fallback: string): string {
   const person = b.ansprechpartner;
-  if (!person?.name?.trim()) return fallback;
+  if (!person?.name?.trim()) return b.layout.ohneAnredeKomma ? fallback.replace(/,\s*$/, "") : fallback;
   const anredeWort = person.anrede?.trim() || "Sehr geehrte(r)";
-  return `${anredeWort} ${person.name},`;
+  return `${anredeWort} ${person.name}${b.layout.ohneAnredeKomma ? "" : ","}`;
 }
 
 /** Platzhalter der Vorlagentexte füllen. Unbekannte bleiben unangetastet. */
@@ -288,7 +308,25 @@ export function vorgabeBewerbung(profil: Profil, id: string, datum: string): Bew
     abschlussAbsaetze: profil.vorlagen.abschluss.absaetze,
     // Der ganze Lebenslauf; ausblenden lässt sich je Bewerbung.
     ausgeblendet: [],
+    layout: {},
     // Die Ablage zur Stelle ist vollständig freiwillig und startet leer.
     stellenanzeige: {},
   };
+}
+
+/** Einheitliche Auswahl für Editor, Vorschau und Druck. */
+export function ausgeblendeteKennungen(profil: Profil, b: Bewerbung): Set<string> {
+  const aus = new Set(b.ausgeblendet);
+  const an = new Set(b.layout.auswahl);
+  for (const a of profil.lebenslauf) {
+    if (!a.optional) continue;
+    for (const e of a.eintraege) {
+      if (!an.has(e.id)) aus.add(e.id);
+    }
+  }
+  return aus;
+}
+
+export function optionaleKennungen(profil: Profil): string[] {
+  return profil.lebenslauf.flatMap((a) => a.optional ? a.eintraege.map((e) => e.id) : []);
 }

@@ -15,7 +15,7 @@
 // Block, weil das Raster ihre Spalten aneinander ausrichtet — über zwei
 // Blätter verteilt liefe das auseinander.
 
-import type { Bewerbung } from "@/domain/bewerbung";
+import { ausgeblendeteKennungen, type Bewerbung } from "@/domain/bewerbung";
 import {
   adresse,
   anzeigeUrl,
@@ -26,11 +26,12 @@ import {
   type LebenslaufAbschnitt,
   type Profil,
 } from "@/domain/profile";
+import { schriftGroesse, schriftStapel, schriftZeilenabstand } from "@/domain/schriften";
 import { bildPfad } from "@/components/bildpfad";
 import { Blattsatz, type Abschnitt } from "@/components/Blattsatz";
 
 export function Lebenslauf({ profil, bewerbung }: { profil: Profil; bewerbung: Bewerbung }) {
-  const aus = new Set(bewerbung.ausgeblendet);
+  const aus = ausgeblendeteKennungen(profil, bewerbung);
   const p = profil.person;
 
   const unterzeile = [p.berufsbezeichnung, p.titelzusatz].filter(Boolean).join(" ");
@@ -44,7 +45,7 @@ export function Lebenslauf({ profil, bewerbung }: { profil: Profil; bewerbung: B
 
   const abschnitte: Abschnitt[] = profil.lebenslauf
     .filter((a) => !aus.has(a.id))
-    .map((a) => ({ titel: a.titel, bloecke: bloecke(a, profil, aus) }))
+    .map((a) => ({ titel: a.titel, bloecke: bloecke(a, profil, aus, !bewerbung.layout.ohne?.includes("stationslogos")) }))
     // Ein leerer Abschnitt hinterließe eine Überschrift ohne Inhalt.
     .filter((a) => a.bloecke.length > 0);
 
@@ -52,10 +53,14 @@ export function Lebenslauf({ profil, bewerbung }: { profil: Profil; bewerbung: B
   // Inhalt (Abschnitt ausgeblendet, Text geändert), muss neu gemessen werden —
   // sonst zeigt er Blätter für einen Inhalt, den es nicht mehr gibt. Der
   // Schlüssel aus dem Inhalt erzwingt genau das.
-  const inhalt = JSON.stringify([profil.person, profil.lebenslauf, bewerbung.ausgeblendet]);
+  const inhalt = JSON.stringify([profil.person, profil.lebenslauf, [...aus], bewerbung.layout, bewerbung.schrift]);
 
   return (
-    <Blattsatz key={inhalt} kopf={kopf} abschnitte={abschnitte} fusszeile={fusszeile(profil)} />
+    <Blattsatz messStil={{
+      fontFamily: schriftStapel(bewerbung.schrift),
+      fontSize: schriftGroesse(bewerbung.schrift),
+      lineHeight: schriftZeilenabstand(bewerbung.schrift),
+    }} abstand={bewerbung.layout.abstand ?? "normal"} key={inhalt} kopf={kopf} abschnitte={abschnitte} fusszeile={fusszeile(profil)} />
   );
 }
 
@@ -63,6 +68,7 @@ function bloecke(
   abschnitt: LebenslaufAbschnitt,
   profil: Profil,
   aus: Set<string>,
+  logos: boolean,
 ): React.ReactNode[] {
   if (abschnitt.art === "persoenlich") {
     const daten = <PersoenlicheDaten key={abschnitt.id} profil={profil} />;
@@ -85,7 +91,7 @@ function bloecke(
 
   return abschnitt.eintraege
     .filter((e) => !aus.has(e.id))
-    .map((e) => <EintragsBlock key={e.id} eintrag={e} band={abschnitt.band} />);
+    .map((e) => <EintragsBlock key={e.id} eintrag={logos ? e : { ...e, logo: "" }} band={abschnitt.band} />);
 }
 
 function hatPersoenlicheDaten(profil: Profil): boolean {

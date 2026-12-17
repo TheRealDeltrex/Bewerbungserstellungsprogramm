@@ -57,7 +57,8 @@ body { background: var(--ui-grund); }
    Zeile aber neben den Verweisen stehen und nicht wie ein Knopf wirken. */
 .liste-aktionen { display: flex; align-items: baseline; gap: 3mm; }
 .liste-aktionen a { margin-right: 0; }
-.liste-aktionen form { display: inline; }
+.liste-aktionen form { display: flex; flex-wrap: wrap; gap: 3mm; }
+.liste-aktionen { flex-wrap: wrap; }
 button.alsverweis {
   background: none;
   border: 0;
@@ -92,6 +93,7 @@ button.alsverweis:hover { text-decoration: underline; }
 
 .reiter {
   display: flex;
+  flex-wrap: wrap;
   gap: 6mm;
   margin: 4mm 0 5mm;
   border-bottom: 1px solid var(--ui-linie);

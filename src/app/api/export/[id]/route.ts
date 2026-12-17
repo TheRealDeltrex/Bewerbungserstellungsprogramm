@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 import { speicher } from "@/data/speicher";
 import { dokumentName, initialen } from "@/domain/bewerbung";
 import { vollerName } from "@/domain/profile";
-import { ABSCHNITT_TITEL, ALLE_ABSCHNITTE, type Abschnitt } from "@/components/Mappe";
+import { mappenTeile, ABSCHNITT_TITEL, ALLE_ABSCHNITTE, type Abschnitt } from "@/components/Mappe";
 import { MIN_MM, messeSeitenfuellung } from "@/messung/seitenfuellung.mjs";
 
 const ausfuehren = promisify(execFile);
@@ -25,15 +25,17 @@ export async function GET(
 ) {
   const { id } = await params;
   const url = new URL(anfrage.url);
-  const abschnitte = (url.searchParams.get("abschnitte") ?? ALLE_ABSCHNITTE.join(","))
-    .split(",")
-    .filter((a) => ALLE_ABSCHNITTE.includes(a as Abschnitt));
-
   const bewerbung = await speicher.bewerbung(id);
+  const wunsch = url.searchParams.get("abschnitte");
+  const abschnitte = wunsch === null ? mappenTeile(bewerbung)
+    : ALLE_ABSCHNITTE.filter((id) => wunsch.split(",").includes(id));
+  if (!abschnitte.length) return Response.json({ fehler: "Keine gültige Auswahl" }, { status: 400 });
+  // Die konfigurierte Gesamtmappe trägt auch ohne Deckblatt ihren gewohnten Namen.
+  const namensTeile = wunsch === null ? ALLE_ABSCHNITTE : abschnitte;
   const profil = await speicher.profil(bewerbung.profileId);
   const kuerzel = initialen(dokumentName(bewerbung, vollerName(profil)));
-  const titel = pdfTitel(abschnitte, kuerzel);
-  const datei = `${dateiname(abschnitte, kuerzel, bewerbung.firma)}.pdf`;
+  const titel = pdfTitel(namensTeile, kuerzel);
+  const datei = `${dateiname(namensTeile, kuerzel, bewerbung.firma)}.pdf`;
 
   const vorschau = new URL(
     `/mappe/${id}?abschnitte=${abschnitte.join(",")}`,
@@ -41,77 +43,79 @@ export async function GET(
   ).toString();
 
   const ordner = await mkdtemp(path.join(tmpdir(), "bewerbung-"));
-  const pdfPfad = path.join(ordner, datei);
-
-  const browser = await chromium.launch();
   try {
-    const seite = await browser.newPage({ viewport: { width: 794, height: 1123 } });
-    await seite.goto(vorschau, { waitUntil: "networkidle" });
+    const pdfPfad = path.join(ordner, datei);
 
-    // Chromium schreibt den Titel des Dokuments als PDF-Titel. Ohne das stünde
-    // dort der Name der Anwendung, und den zeigt jeder PDF-Betrachter im
-    // Fenstertitel an — beim Empfänger.
-    await seite.evaluate((t) => {
-      document.title = t;
-    }, titel);
+    const browser = await chromium.launch();
+    try {
+      const seite = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+      await seite.goto(vorschau, { waitUntil: "networkidle" });
 
-    await seite.emulateMedia({ media: "print" });
-    // Erst drucken, wenn die mitgelieferte Schrift geladen ist — sonst landet
-    // die Ersatzschrift im PDF und der Umbruch stimmt nicht.
-    await seite.evaluate(() => document.fonts.ready);
+      // Chromium schreibt den Titel des Dokuments als PDF-Titel. Ohne das stünde
+      // dort der Name der Anwendung, und den zeigt jeder PDF-Betrachter im
+      // Fenstertitel an — beim Empfänger.
+      await seite.evaluate((t) => {
+        document.title = t;
+      }, titel);
 
-    // Der Lebenslauf verteilt sich selbst auf feste Blätter (Blattsatz.tsx).
-    // Ohne dieses Warten misst und druckt der Export den ungesetzten Stand.
-    if (abschnitte.includes("lebenslauf")) {
-      await seite.waitForSelector("html[data-blattsatz='fertig']");
+      await seite.emulateMedia({ media: "print" });
+      // Erst drucken, wenn die mitgelieferte Schrift geladen ist — sonst landet
+      // die Ersatzschrift im PDF und der Umbruch stimmt nicht.
+      await seite.evaluate(() => document.fonts.ready);
+
+      // Der Lebenslauf verteilt sich selbst auf feste Blätter (Blattsatz.tsx).
+      // Ohne dieses Warten misst und druckt der Export den ungesetzten Stand.
+      if (abschnitte.includes("lebenslauf")) {
+        await seite.waitForSelector("html[data-blattsatz='fertig']");
+      }
+
+      const gemessen = await seite.evaluate(messeSeitenfuellung);
+      const zuEng = gemessen.filter((s) => s.luftMm < MIN_MM);
+      if (zuEng.length > 0) {
+        return Response.json(
+          { fehler: "Seiten passen nicht", details: zuEng },
+          { status: 422 },
+        );
+      }
+
+      await seite.pdf({
+        path: pdfPfad,
+        format: "A4",
+        printBackground: true,
+        margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      });
+    } finally {
+      await browser.close();
     }
 
-    const gemessen = await seite.evaluate(messeSeitenfuellung);
-    const zuEng = gemessen.filter((s) => s.luftMm < MIN_MM);
-    if (zuEng.length > 0) {
+    try {
+      await ausfuehren("node", ["tools/verify-text.mjs", pdfPfad], {
+        cwd: process.cwd(),
+      });
+    } catch (fehler) {
+      const meldung = fehler instanceof Error ? fehler.message : String(fehler);
       return Response.json(
-        { fehler: "Seiten passen nicht", details: zuEng },
-        { status: 422 },
+        { fehler: "Textebenen-Prüfung fehlgeschlagen", details: meldung },
+        { status: 500 },
       );
     }
 
-    await seite.pdf({
-      path: pdfPfad,
-      format: "A4",
-      printBackground: true,
-      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+    const inhalt = await readFile(pdfPfad);
+
+    // `attachment` löst den Speicherdialog des Browsers aus — pro Export einer.
+    // Zweimal benannt: `filename*` trägt den richtigen Namen, `filename` ist der
+    // Rückfall für Browser, die das nicht kennen.
+    return new Response(new Uint8Array(inhalt), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition":
+          `attachment; filename="${ohneUmlaute(datei)}";` +
+          ` filename*=UTF-8''${encodeURIComponent(datei)}`,
+      },
     });
   } finally {
-    await browser.close();
-  }
-
-  try {
-    await ausfuehren("node", ["tools/verify-text.mjs", pdfPfad], {
-      cwd: process.cwd(),
-    });
-  } catch (fehler) {
-    const meldung = fehler instanceof Error ? fehler.message : String(fehler);
     await rm(ordner, { recursive: true, force: true });
-    return Response.json(
-      { fehler: "Textebenen-Prüfung fehlgeschlagen", details: meldung },
-      { status: 500 },
-    );
   }
-
-  const inhalt = await readFile(pdfPfad);
-  await rm(ordner, { recursive: true, force: true });
-
-  // `attachment` löst den Speicherdialog des Browsers aus — pro Export einer.
-  // Zweimal benannt: `filename*` trägt den richtigen Namen, `filename` ist der
-  // Rückfall für Browser, die das nicht kennen.
-  return new Response(new Uint8Array(inhalt), {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition":
-        `attachment; filename="${ohneUmlaute(datei)}";` +
-        ` filename*=UTF-8''${encodeURIComponent(datei)}`,
-    },
-  });
 }
 
 // Titel und Dateiname sind zwei verschiedene Dinge und werden getrennt

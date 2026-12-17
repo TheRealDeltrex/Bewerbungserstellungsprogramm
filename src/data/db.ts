@@ -168,4 +168,11 @@ function migriere(datenbank: DatabaseSync): void {
     );
     datenbank.exec("PRAGMA user_version = 9");
   }
+
+  if (stand.user_version < 10) {
+    datenbank.exec(`BEGIN;
+      ALTER TABLE bewerbung ADD COLUMN layout TEXT NOT NULL DEFAULT '{}';
+      PRAGMA user_version = 10;
+      COMMIT;`);
+  }
 }

@@ -25,7 +25,7 @@ export default async function Start() {
     {
       erledigt: bewerbungen.length > 0,
       titel: "Bewerbung anlegen",
-      text: "Firma und Stelle eintragen, Anschreiben schreiben, Foto und Firmenlogo hochladen.",
+      text: "Firma und Stelle eintragen, Anschreiben schreiben, bei Bedarf Foto und Logo hochladen.",
       ziel: (
         <form action={neueBewerbung}>
           <button type="submit">Neue Bewerbung</button>
@@ -34,8 +34,8 @@ export default async function Start() {
     },
     {
       erledigt: false,
-      titel: "PDF herunterladen",
-      text: "In der Bewerbung oben rechts auf „PDF herunterladen“. Die Datei ist für Bewerbermanagement-Systeme lesbar und nicht geschützt.",
+      titel: "Mappe als PDF",
+      text: "In der Bewerbung oben rechts auf „Mappe als PDF“. Die Datei ist für Bewerbermanagement-Systeme lesbar und nicht geschützt.",
       ziel: null,
     },
   ];
@@ -67,6 +67,11 @@ export default async function Start() {
       </ol>
 
       <h2>Ihre Bewerbungen</h2>
+      {bewerbungen.length > 0 && (
+        <p>„Kopieren“ übernimmt alle Inhalte. Mit „Gestaltung übernehmen“ starten Sie
+          mit derselben Gestaltung und Ihren persönlichen Bildern. Firma, Stellenangaben,
+          Firmenlogo, individueller Brieftext und Projektauswahl werden zurückgesetzt.</p>
+      )}
       {bewerbungen.length === 0 ? (
         <p>Noch keine Bewerbung angelegt. Mit „Neue Bewerbung“ oben geht es los.</p>
       ) : (
@@ -96,6 +101,10 @@ export default async function Start() {
                     <input type="hidden" name="id" value={b.id} />
                     <button type="submit" className="alsverweis">
                       Kopieren
+                    </button>
+                    <button type="submit" name="modus" value="gestaltung" className="alsverweis"
+                      title="Neue Bewerbung mit denselben Farben, Schriften, persönlichen Bildern und Layoutoptionen. Ohne Firmenlogo, Stellenangaben, Brieftext und Projektauswahl.">
+                      Gestaltung übernehmen
                     </button>
                   </form>
                 </td>

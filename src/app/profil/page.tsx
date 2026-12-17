@@ -32,7 +32,7 @@ import {
   type Eintrag,
   type LebenslaufAbschnitt,
 } from "@/domain/profile";
-import { vorgabeBewerbung } from "@/domain/bewerbung";
+import { optionaleKennungen, vorgabeBewerbung } from "@/domain/bewerbung";
 import { Mappe } from "@/components/Mappe";
 import { Bildplatz } from "@/app/bewerbung/[id]/Bildplatz";
 import { PunkteFeld } from "@/app/profil/PunkteFeld";
@@ -65,9 +65,13 @@ export default async function ProfilBearbeiten({
   // Die Vorschau zeigt den Lebenslauf so, wie ihn die zuletzt bearbeitete
   // Bewerbung setzt (Schrift, Farbe) — aber vollständig, ohne Ausblendungen.
   const letzte = (await speicher.bewerbungen())[0];
-  const vorschau = letzte
+  const basis = letzte
     ? { ...(await speicher.bewerbung(letzte.id)), ausgeblendet: [] }
     : vorgabeBewerbung(profil, "vorschau", "");
+  const vorschau = {
+    ...basis,
+    layout: { abstand: basis.layout.abstand, auswahl: optionaleKennungen(profil) },
+  };
 
   return (
     <main className="editor">
@@ -241,6 +245,7 @@ export default async function ProfilBearbeiten({
                   <label>
                     Form
                     <select name="art" defaultValue="eintraege">
+                      <option value="projekte">Projekte zur Auswahl</option>
                       {ABSCHNITTSARTEN.map((art) => (
                         <option key={art.id} value={art.id}>
                           {art.titel}
@@ -250,9 +255,11 @@ export default async function ProfilBearbeiten({
                   </label>
                 </div>
                 <ul className="hinweis">
+                  <li><strong>Projekte zur Auswahl</strong> · Neue Einträge erscheinen erst,
+                    wenn Sie sie im Lebenslauf einer Bewerbung auswählen.</li>
                   {ABSCHNITTSARTEN.map((art) => (
                     <li key={art.id}>
-                      <strong>{art.titel}:</strong> {art.hinweis}
+                      <strong>{art.titel}</strong> · {art.hinweis}
                     </li>
                   ))}
                 </ul>
@@ -377,7 +384,7 @@ function AbschnittKarte({
     <div className="karte abschnitt">
       <div className="karte-kopf">
         <h3>{a.titel || "Ohne Überschrift"}</h3>
-        <span className="hinweis">{ART_NAME[a.art]}</span>
+        <span className="hinweis">{a.optional ? "Projekte zur Auswahl" : ART_NAME[a.art]}</span>
         <Pfeile
           aktion={abschnittVerschieben}
           felder={{ abschnittId: a.id }}

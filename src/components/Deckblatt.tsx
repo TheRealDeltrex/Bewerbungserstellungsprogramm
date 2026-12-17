@@ -19,7 +19,7 @@ export function Deckblatt({ profil, bewerbung }: { profil: Profil; bewerbung: Be
         ) : null}
       </div>
 
-      <div className="cover">
+      <div className={bewerbung.fotoDeckblatt ? "cover" : "cover ohne-foto"}>
         <div className="cover-titel">
           {/* Frei änderbar, nur vorbelegt. Leer heißt: Zeile entfällt. */}
           {bewerbung.deckblattZeile ? (
@@ -35,9 +35,7 @@ export function Deckblatt({ profil, bewerbung }: { profil: Profil; bewerbung: Be
             alt={name}
             ausschnitt={bewerbung.zuschnittDeckblatt}
           />
-        ) : (
-          <div className="cover-foto" />
-        )}
+        ) : null}
 
         <p className={`cover-name${bewerbung.nameFett ? " fett" : ""}`}>{name}</p>
       </div>
